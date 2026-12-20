@@ -29,3 +29,18 @@ rejection and failure paths, duplicates, concurrent delivery and recovery.
 Publish a separate implementation PR for review. Integration owner reviews
 the interface and tests. Independent privacy and infrastructure review
 required before any remote pilot. Live use requires separate authorization.
+
+## Implementation handoff
+
+Contract 3ed69ed precedes the workers, schema, local harness, locked npm
+dependencies and tests under services/reporting. The guide in docs/42
+contains the sample exercised by the integration suite. From that service
+directory, npm ci --ignore-scripts, npm test (13 passed) and npm run demo
+succeeded. Early harness runs failed on Miniflare 5 configuration and
+module loading. The final harness converts the v4-style options and lists
+both worker entry modules and their shared validator explicitly.
+
+Independent review is pending. The integration owner should check data
+minimization, separate bindings, failure behavior and the deployment limits
+in the guide. This test-only service changes no app behavior and uses no
+cloud credentials. No remote infrastructure or physical vehicle was tested.
