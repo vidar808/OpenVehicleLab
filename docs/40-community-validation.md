@@ -54,6 +54,10 @@ These are proposed labels for future coverage records. Track evidence types inde
 
 **When results conflict**, link both reports. Check region, trim, calibration, adapter firmware, responder, units, time alignment and signal age. Preserve prior results and mark the disputed scope for review. A timeout, an unscanned system, a valid empty code list and an explicitly unsupported function have different meanings. Publish a correction with its reason and recheck any dependent coverage after a decoder or firmware change.
 
+## Check a research reference
+
+Try the [offline catalog](41-coverage-catalog.md) to compare the gasoline and hybrid Camry or check a Ford test group. It lists research candidates and explains exclusions. It cannot establish that a vehicle or adapter supports an operation.
+
 ## How a new vehicle fits the architecture
 
 The current code has a typed [vehicle profile](../src/toyotascan/contracts/profile.py), [request policy](../src/toyotascan/policy/), [session coordinator](../src/toyotascan/session/coordinator.py), [recording format](../src/toyotascan/recording/session_file.py) and [dashboard](../apps/web/src/). The community coverage catalog and promotion process below are proposed additions.

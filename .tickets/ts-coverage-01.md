@@ -31,3 +31,12 @@ identity collisions, invalid input, synthetic isolation and source conflicts.
 Use no adapter, network, executable profile, public API or shared schema change.
 Document how another contributor can add a candidate with negative controls.
 Submit tested code separately for review.
+
+## Implementation handoff
+
+Contract 82faedb, implementation 08f8a82. The four built-in references include
+one historical entry with its withdrawal. The index has no runtime or vehicle
+integration. All 29 focused tests passed and the six guide commands reproduced
+the expected results. The changes are confined to the paths listed above.
+Next owner is the integration reviewer for the CLI and tests. Independent
+source review, technician review and physical qualification remain outstanding.
