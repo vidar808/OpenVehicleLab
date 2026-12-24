@@ -3,8 +3,8 @@ body:
     attributes:
       value: |
         Ask about setup, simulation or interpreting the dashboard. Use a simulated example if possible.
-        **This is public.** Share text only. Omit VINs, names, paths, addresses, device identifiers, locations and credentials.
-        Keep logs, recordings, screenshots and backups private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+        **This is public.** Use text only. Omit VINs, plates, names, local file paths, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
   - type: textarea
     id: question
     attributes:

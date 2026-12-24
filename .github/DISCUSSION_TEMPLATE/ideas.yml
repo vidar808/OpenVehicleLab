@@ -3,7 +3,7 @@ body:
     attributes:
       value: |
         Feedback is welcome even if you don't have a solution.
-        **This is public.** Use text only. Omit VINs, names, locations, device identifiers and credentials.
+        **This is public.** Use text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
         Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
   - type: textarea
     id: need

@@ -7,7 +7,8 @@ body:
     attributes:
       value: |
         For early feedback, try [Ideas](https://github.com/vidar808/OpenVehicleLab/discussions/categories/ideas).
-        This issue is public. Share text only. Omit identifying details and keep recordings, logs and screenshots private.
+        This issue is public. Share text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
   - type: textarea
     id: problem
     attributes:

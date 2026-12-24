@@ -3,8 +3,8 @@ body:
     attributes:
       value: |
         **All makes and powertrains welcome.** Use existing information only. No new scan, drive or vehicle change is needed.
-        This discussion is public. Use text only. Leave out VINs, plates, names, precise times and locations, serial numbers, network addresses and secrets.
-        Keep recordings, screenshots, logs, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+        **This is public.** Use text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
   - type: textarea
     id: question
     attributes:

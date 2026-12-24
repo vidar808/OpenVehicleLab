@@ -6,7 +6,7 @@ Questions, corrections and small fixes are welcome. [Find the right discussion o
 
 - **Share a vehicle observation.** [Describe one feature](docs/40-community-validation.md) on any make of car, using a result you already have. Post a short text summary with personal details removed, and keep raw files private.
 - **Check a source.** Link the publisher, edition and page that confirm or contradict a claim. Keep licensed content private.
-- **Try the app.** Follow the [README](README.md#try-it-in-a-few-minutes) and [report anything confusing or broken](https://github.com/vidar808/OpenVehicleLab/issues/new/choose).
+- **Try the app.** Follow the [README](README.md#try-it-in-a-few-minutes). [Ask for help](https://github.com/vidar808/OpenVehicleLab/discussions/categories/q-a) if you get stuck or [report a reproducible bug](https://github.com/vidar808/OpenVehicleLab/issues/new?template=bug.yml).
 
 ## Your first pull request
 
