@@ -1,11 +1,15 @@
-name: Something is broken or confusing
-description: Report a bug, a setup problem or an unclear screen or page
+name: Report a reproducible bug
+description: Describe a software, documentation or setup problem that others can reproduce
 title: "[Bug] "
 labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Please use simulated data. Leave out VINs, plates, locations and raw recordings from a real car.
+      value: |
+        Need help getting started? [Ask in Q&A](https://github.com/vidar808/OpenVehicleLab/discussions/categories/q-a).
+        Please use simulated data to show the problem.
+        This issue is public. Share text only. Omit VINs, plates, names, local file paths, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
   - type: textarea
     id: what
     attributes:
