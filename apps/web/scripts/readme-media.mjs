@@ -126,15 +126,16 @@ async function codes(browser, port) {
 
 /** 1280x640 card for the repository's social preview setting. */
 async function card(browser) {
-  const image = readFileSync(join(out, "block-heatmap-dark.png")).toString("base64");
+  const image = readFileSync(join(out, "drive-timeline.png")).toString("base64");
   const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
   await page.setContent(`<style>
     body{margin:0;width:1280px;height:640px;overflow:hidden;background:#0a0f1a;color:#f2f6fb;font-family:system-ui,"Segoe UI",sans-serif}
-    main{padding:56px 64px} h1{font-size:68px;line-height:1;margin:0 0 18px;letter-spacing:-.02em} p{font-size:29px;line-height:1.35;margin:0;color:#b4c3d6;max-width:1080px}
-    div{position:absolute;left:64px;top:250px;width:1152px;height:390px;overflow:hidden;border-radius:12px 12px 0 0;border:1px solid #2a3b52}
-    img{width:1152px;margin-top:-146px}
-    </style><main><h1>OpenVehicleLab</h1><p>Open-source car diagnostics that shows its evidence. Explore a simulated hybrid on your laptop, no scanner needed.</p></main>
-    <div><img src="data:image/png;base64,${image}"></div>`);
+    main{margin:24px auto 0;width:1000px} h1{font-size:64px;line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
+    span{color:#79bfff} p{font-size:29px;line-height:1.25;margin:0;color:#c0cee1}
+    img{display:block;width:100%;margin-top:18px}
+    </style><main><h1>OpenVehicle<span>Lab</span></h1>
+    <p>Open-source vehicle diagnostics and research.<br>Explore simulated drives. Help build coverage across makes.</p>
+    <img src="data:image/png;base64,${image}" alt="Timeline of a simulated drive"></main>`);
   await page.locator("img").evaluate(i => i.decode());
   await page.screenshot({ path: join(out, "social-preview.png") });
   await page.close();
