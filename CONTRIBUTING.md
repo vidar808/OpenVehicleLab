@@ -1,11 +1,11 @@
 # Contributing to OpenVehicleLab
 
-Thanks for helping. Questions, corrections and small fixes are all welcome.
+Questions, corrections and small fixes are welcome. [Find the right discussion or issue](COMMUNITY.md) for any make, model year or powertrain. Keep public posts to text with identifying details removed. [Report vulnerabilities privately](SECURITY.md).
 
 ## Without writing code
 
 - **Share a vehicle observation.** [Describe one feature](docs/40-community-validation.md) on any make of car, using a result you already have. Post a short text summary with personal details removed, and keep raw files private.
-- **Check a source.** Tell us if a manual, bulletin or standard confirms or contradicts something in the docs.
+- **Check a source.** Link the publisher, edition and page that confirm or contradict a claim. Keep licensed content private.
 - **Try the app.** Follow the [README](README.md#try-it-in-a-few-minutes) and [report anything confusing or broken](https://github.com/vidar808/OpenVehicleLab/issues/new/choose).
 
 ## Your first pull request
@@ -43,7 +43,7 @@ The rest of this page is the detailed workflow for maintainers and regular contr
 
 ## Code and contracts
 
-Read [AGENTS.md](AGENTS.md), the assigned [ticket](.tickets/), and the relevant evidence contract before editing. The project serves owners and independent mechanics, initially with synthetic evidence for a US-market 2010 Camry Hybrid. No vehicle profile currently enables acquisition.
+Read [AGENTS.md](AGENTS.md), the assigned [ticket](.tickets/), and the relevant evidence contract before editing. The project serves owners and independent mechanics across makes. The initial simulator models a hybrid. The first field reference is a US-market 2010 Camry Hybrid. No vehicle profile currently enables acquisition.
 
 Use the exact tool versions in `.python-version`, `.node-version`, `.npm-version` and `.uv-version`. The supported development workflow currently requires a POSIX filesystem with local `flock` support. Windows contributors should use WSL; native Windows locking is not implemented.
 
