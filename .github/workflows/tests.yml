@@ -38,6 +38,8 @@ jobs:
               diff -r apps/web/src/generated "$RUNNER_TEMP/types"
               npm --prefix apps/web run build -- --outDir "$RUNNER_TEMP/web" --emptyOutDir
               diff -r src/toyotascan/web "$RUNNER_TEMP/web"
+              npm --prefix services/reporting ci --ignore-scripts --no-audit --no-fund
+              npm --prefix services/reporting test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
