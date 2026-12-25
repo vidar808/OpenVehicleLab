@@ -1,15 +1,14 @@
 # OpenVehicleLab
 
-**Open-source car diagnostics that shows its evidence.** Record a drive, find the moment something changed, and keep the data behind every conclusion. Everything runs on your own computer.
+**Open-source vehicle diagnostics and research.** Trace a fault code to the module that reported it, compare sensor readings and see exactly where a recording has gaps.
 
-You can try it now without a car or a scanner. The built-in simulator acts as a hybrid car, faults included.
+We're building coverage across makes, model years and powertrains. **What would you like to understand about your car or truck?** [Join the discussion](https://github.com/vidar808/OpenVehicleLab/discussions/12) or [share an existing observation](COMMUNITY.md#share-one-observation). Gasoline, diesel, hybrid and electric vehicles are all welcome.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/block-heatmap-light.png">
-  <img src="docs/assets/block-heatmap-dark.png" alt="Heatmap of 17 hybrid battery blocks over 135 seconds. Block 9 turns bright for about a minute, reading 401 millivolts below the others.">
-</picture>
+Today you can explore 19 simulated scenarios on your own computer, without a car or scanner. The dashboard can't connect to a vehicle yet.
 
-*A simulated hybrid battery with 17 blocks. Block 9 drops 0.4 V below the rest late in the drive.*
+![Timeline of a simulated drive showing engine, motion, battery and temperature states, with a hatched gap where the connection dropped.](docs/assets/drive-timeline.png)
+
+*Five minutes of simulated driving. The hatched band marks a 15-second connection loss. The dashboard leaves the gap visible.*
 
 ## Try it in a few minutes
 
@@ -21,42 +20,47 @@ ovl/bin/pip install "git+https://github.com/vidar808/OpenVehicleLab"
 ovl/bin/toyotascan serve
 ```
 
-Open the address it prints, then find the fault in the picture above:
+Open the address it prints and try one example from the hybrid simulator.
 
 1. In **Sessions**, choose the `full_trip` scenario, set the speed to **20×** and the duration to **300** seconds, then start it. It should finish in under a minute.
 2. In **Drive review**, select the recording and choose **Analyze drive**.
 3. Set the connection epoch to **2** and choose **Investigate battery**.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/block-heatmap-light.png">
+  <img src="docs/assets/block-heatmap-dark.png" alt="Heatmap of 17 hybrid battery blocks over 135 seconds. Block 9 turns bright for about a minute, reading 401 millivolts below the others.">
+</picture>
+
+*A simulated hybrid battery with 17 blocks. Block 9 drops 0.4 V below the rest late in the drive.*
+
 The command is still called `toyotascan`, the project's original name.
 
 ## What you can do
 
-**Watch a weak battery block sag under load.** The rule reports what it saw. It also says that its threshold is only an example, so the assessment stays "unknown".
-
-![Animation of 17 battery block voltages. Block 9 falls when the load rises and a finding appears beside the chart.](docs/assets/block-sag.gif)
-
-**See a whole drive, including what was missed.** The hatched band is a dropped connection. It stays a gap and is never filled in or averaged over.
-
-![Timeline of a five-minute drive showing engine, motion, battery and temperature states, with a hatched gap where the connection dropped.](docs/assets/drive-timeline.png)
-
-**Read fault codes by module.** A module that answered "no codes" is shown differently from one that never answered.
+**Read fault codes by module.** See which modules reported codes, which reported none and which never answered.
 
 <img src="docs/assets/fault-codes.png" width="620" alt="Fault code table listing stored, pending and permanent results for two simulated modules.">
+
+**Watch a simulated battery block sag under load.** The threshold is an example, so the dashboard keeps the health assessment at "unknown".
+
+![Animation of 17 battery block voltages. Block 9 falls when the load rises and a finding appears beside the chart.](docs/assets/block-sag.gif)
 
 You can also [compare drives under similar conditions](docs/30-drive-history.md), [log maintenance](docs/31-maintenance-history.md), and [work through competing explanations](docs/32-diagnostic-investigations.md) for a fault. From the [command line](docs/command-line.md) you can create reports, redacted exports and backups.
 
 ## Where the project stands
 
-- **Works today:** simulation with 19 scenarios, recording and replay, drive and battery analysis, fault codes and reports.
-- **Tried on a real car:** four basic readings from one parked 2010 Camry Hybrid through a WiCAN Pro adapter. They were recorded separately and can be [reviewed in the dashboard](docs/36-recorded-vehicle.md).
-- **Not available yet:** connecting the dashboard to a car. No vehicle is supported yet.
-- **Not planned for the first release:** clearing codes, changing settings or writing anything to a vehicle.
+- **Available offline** — Simulate a drive, replay a recording, investigate battery behavior, inspect fault codes and create reports.
+- **Field evidence** — A separate recorder captured [four basic readings](docs/36-recorded-vehicle.md) from one parked 2010 Camry Hybrid through a WiCAN Pro adapter.
+- **Vehicle support** — No vehicle is qualified for a live dashboard connection yet.
+- **Read-only scope** — Clearing codes, changing settings and other writes are outside the first release.
 
-The first target is the US-market 2010 Toyota Camry Hybrid. The [roadmap](docs/06-roadmap-and-backlog.md) covers what comes next. This is a research project and does not replace warning lights or a qualified technician.
+The [first coverage study](docs/39-diagnostic-capability-research.md#vehicle-coverage) compares the research questions for a gasoline Camry, a Camry Hybrid and a Ford Explorer. Each feature needs independent evidence for the exact vehicle configuration. See the [roadmap](docs/06-roadmap-and-backlog.md) for what comes next.
+
+This is a research project and does not replace warning lights or a qualified technician.
 
 ## Help build it
 
-You don't need the same car, and some of the most useful work needs no code.
+[Ask for help, suggest an idea or discuss a vehicle](COMMUNITY.md). You can contribute without a scanner or any programming experience. Share only text with identifying details removed. Keep recordings and screenshots private.
 
 | If you are | You could |
 | --- | --- |
@@ -64,7 +68,7 @@ You don't need the same car, and some of the most useful work needs no code.
 | Someone with service documentation | Point to the page that confirms or corrects one signal |
 | A Python developer | Work on the simulator, OBD decoding or analysis in `src/toyotascan/` |
 | A React developer or designer | Make the charts and workflows in `apps/web/` clearer |
-| New here | Follow the steps above and [tell us where you got stuck](https://github.com/vidar808/OpenVehicleLab/issues/new/choose) |
+| New here | Follow the steps above and [tell us where you got stuck](https://github.com/vidar808/OpenVehicleLab/discussions/categories/q-a) |
 
 Start with the [contributing guide](CONTRIBUTING.md), or browse the [open issues](https://github.com/vidar808/OpenVehicleLab/issues).
 

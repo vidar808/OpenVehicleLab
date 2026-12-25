@@ -1,0 +1,19 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tell us about a tool, comparison or experiment using synthetic data.
+        **This is public.** Use text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+  - type: textarea
+    id: demo
+    attributes:
+      label: What did you build or learn?
+      description: Describe the question and what your example shows. Simulation alone leaves vehicle coverage unverified.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How could someone reproduce it offline?
+      description: Mention the software version, scenario and limitations if known.

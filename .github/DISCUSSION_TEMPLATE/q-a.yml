@@ -1,0 +1,19 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ask about setup, simulation or interpreting the dashboard. Use a simulated example if possible.
+        **This is public.** Use text only. Omit VINs, plates, names, local file paths, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: Where did you get stuck?
+      description: What were you trying to do? What happened instead?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Which version, operating system or simulator scenario were you using?
+      description: Leave it blank if you are unsure.

@@ -3,3 +3,6 @@ contact_links:
   - name: Report a security problem privately
     url: https://github.com/vidar808/OpenVehicleLab/security/advisories/new
     about: Please don't open a public issue for security problems.
+  - name: Ask a question or discuss a vehicle
+    url: https://github.com/vidar808/OpenVehicleLab/discussions
+    about: All makes welcome. Use Q&A for help, Ideas for feedback or General for vehicles.
