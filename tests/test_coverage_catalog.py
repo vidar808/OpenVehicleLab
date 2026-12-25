@@ -91,6 +91,45 @@ def test_even_an_exact_synthetic_example_cannot_select_a_vehicle_reference():
     assert result.status == "synthetic" and not result.assessments
 
 
+def test_withdrawn_reference_retains_its_original_vehicle_scope():
+    result = lookup("P0A80", dict(HYBRID, module="HV"))
+    assert result.status == "unknown"
+    (row,) = result.assessments
+    assert row.disposition == "withdrawn"
+    assert not row.missing and not row.mismatched and not row.unchecked
+    assert row.reference.source_id == row.withdrawal.source_id == "Toyota T-SB-0012-14"
+    assert row.reference.edition == "2014-02-20"
+    assert row.reference.url.endswith("MC-10131907-9999.pdf")
+    assert row.withdrawal.edition == "2020-08-11"
+    assert row.withdrawal.url.endswith("MC-10179760-9999.pdf")
+
+
+@pytest.mark.parametrize(
+    "key, other",
+    [
+        ("market", "CA"),
+        ("make", "Ford"),
+        ("model", "Explorer"),
+        ("year", 2009),
+        ("powertrain", "2AR-FE"),
+        ("module", "ECM"),
+    ],
+)
+def test_withdrawal_keeps_mismatched_and_missing_fields_visible(key, other):
+    original = dict(HYBRID, module="HV")
+    wrong = lookup("P0A80", {**original, key: other})
+    partial = lookup("P0A80", {k: v for k, v in original.items() if k != key})
+    for result in (wrong, partial):
+        assert result.status == "unknown"
+        (row,) = result.assessments
+        assert row.disposition == "withdrawn"
+        assert row.withdrawal.source_id == row.reference.source_id
+    assert wrong.assessments[0].mismatched == (key,)
+    assert not wrong.assessments[0].missing
+    assert partial.assessments[0].missing == (key,)
+    assert not partial.assessments[0].mismatched
+
+
 def test_later_copy_cannot_revive_an_obsolete_bulletin():
     old = next(ref for ref in STUDY.references if ref.feature == "P0A80")
     copy = old.model_copy(update={"edition": "later download"})

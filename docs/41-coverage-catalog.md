@@ -6,7 +6,7 @@ The catalog indexes **research leads** from the [coverage study](39-diagnostic-c
 
 - Query one operation and feature at a time. Use `dtc` with a five-character OBD code or `protocol` with a protocol name. Supply the subcode separately. A DTC reference search says nothing about reading, clearing or programming a module.
 - Match the catalog's explicit constraints by equality. Omit unknown inputs. An absent required value leaves the scope incomplete. A different value excludes the reference. Report fields outside the indexed constraints as unchecked, including calibration when the source needs manual review.
-- A reference carries a stable publisher ID, edition, link, rights disposition and limits. Withdrawals apply to the publisher ID across editions. Keep the historical source and withdrawal link visible for audit. A second eligible reference for the same query leaves the choice ambiguous. Never pick the first or newest automatically.
+- A reference carries a stable publisher ID, edition, link, rights disposition and limits. Withdrawals apply to the publisher ID across editions. A withdrawn entry always shows `withdrawn`, even for a different vehicle or an incomplete query. Check `mismatched` and `missing` to see which fields disagree or are absent. A withdrawn entry cannot count as a match or make a current reference ambiguous. Keep the historical source and withdrawal link visible for audit. A second eligible reference for the same query leaves the choice ambiguous. Never pick the first or newest automatically.
 - Return one of `candidate`, `ambiguous`, `incomplete`, `unknown` or `synthetic`, with reasons per related reference. A candidate requires one fully matched source and no unresolved alternative. Unknown includes excluded and withdrawn-only results. A synthetic query cannot select a vehicle reference.
 - This internal Python interface is separate from executable vehicle profiles, recordings and exported dashboard schemas. It reads a built-in index only. It makes no network requests and accepts no vehicle commands.
 
@@ -31,7 +31,13 @@ After [setup](../CONTRIBUTING.md#code-and-contracts), run the commands from the 
 | P0A80 | `unknown` | The historical link stays visible alongside its [withdrawal](https://static.nhtsa.gov/odi/tsbs/2020/MC-10179760-9999.pdf). |
 | Explorer protocol | `candidate` | Check the exact test group in [BAR section D](https://www.bar.ca.gov/obd-test-reference). Change the last character to see the exclusion. |
 
-For the hybrid brake example, use `dtc C1391` with the hybrid scope, `--module ECB --subtype 69`. The [bulletin](https://static.nhtsa.gov/odi/tsbs/2014/MC-10109482-9999.pdf) requires independent review. P0171 and B1A80 have no variant-specific entries in this index. Unknown means the index could not select a source. It says nothing about the presence of a fault or whether a vehicle responds.
+For a 2010 Camry Hybrid, use `--model Camry --powertrain 2AZ-FXE`. The index stores the hybrid variant in the powertrain field. This is the complete brake reference lookup.
+
+```sh
+.venv/bin/python -m toyotascan.coverage check dtc C1391 --market US --make Toyota --model Camry --year 2010 --powertrain 2AZ-FXE --module ECB --subtype 69
+```
+
+The expected result is `candidate`. The [bulletin](https://static.nhtsa.gov/odi/tsbs/2014/MC-10109482-9999.pdf) requires independent review. P0171 and B1A80 have no variant-specific entries in this index. Unknown means the index could not select a source. It says nothing about the presence of a fault or whether a vehicle responds.
 
 Always add `--synthetic` for simulator inputs. The command uses the context you provide and cannot detect a recording's origin. Read the top-level `status` before inspecting individual assessments. Valid searches exit successfully even when unresolved. Invalid arguments exit with code 2.
 
