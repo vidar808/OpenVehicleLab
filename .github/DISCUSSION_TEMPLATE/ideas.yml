@@ -1,0 +1,19 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Feedback is welcome even if you don't have a solution.
+        **This is public.** Use text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do?
+      placeholder: I want to see whether a fault code returned between two saved reports.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a helpful result look like?
+      description: A short example or a description of what is confusing today is enough.

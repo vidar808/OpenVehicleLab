@@ -1,0 +1,42 @@
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **All makes and powertrains welcome.** Use existing information only. No new scan, drive or vehicle change is needed.
+        **This is public.** Use text only. Omit VINs, plates, names, precise times and locations, device identifiers, network addresses, credentials and key material.
+        Keep recordings, logs, screenshots, backups and licensed content private. [Report vulnerabilities privately](https://github.com/vidar808/OpenVehicleLab/security/advisories/new).
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to understand or share?
+      placeholder: One report says “no codes” and another says “no response.” How can I tell whether the module answered?
+    validations:
+      required: true
+  - type: input
+    id: vehicle
+    attributes:
+      label: Which vehicle, if relevant?
+      description: Include year, make, model, market and powertrain where known. Omit all unique identifiers.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Which topic fits best?
+      options:
+        - Vehicle discussion
+        - Diagnostics and repairs
+        - Hybrid and EV batteries
+        - Performance and tuning data
+        - Research and discovery
+        - Community validation
+        - Other or unsure
+  - type: markdown
+    attributes:
+      value: |
+        Have an existing result for independent review? [Read the vehicle observation guide](https://github.com/vidar808/OpenVehicleLab/blob/main/docs/40-community-validation.md).
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before posting
+      options:
+        - label: I have permission to share this text and removed identifying details from the title and body.
+          required: true
