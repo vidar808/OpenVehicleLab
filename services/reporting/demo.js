@@ -7,9 +7,12 @@ await withPilot(async ({ send, waitForRows }) => {
   for (const attempt of ["Initial submission", "Manual retry"]) {
     const res = await send(report);
     assert.equal(res.status, 202);
-    console.log(attempt, await res.json());
+    const receipt = await res.json();
+    assert.deepEqual(receipt, { receipt: report.submissionId, status: "queued" });
+    console.log(attempt, receipt);
   }
   const stored = await waitForRows(1);
   assert.deepEqual(stored, [report]);
-  console.log("One synthetic report in local D1. The simulation will now close.");
+  console.log("Both submissions were queued. One matching row is visible in local D1.");
+  console.log("The retry may still be pending. Run npm test to check duplicate delivery.");
 });

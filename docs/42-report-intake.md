@@ -37,7 +37,9 @@ npm run demo
 
 Installation downloads the locked development dependencies. The demo and tests run locally with no Cloudflare account, API key, domain or vehicle connection. The [harness](../services/reporting/local.js) binds the simulator to loopback on port 8101. Set `PILOT_PORT` to the port assigned to your worktree when different. It uses the simulator's internal dispatch to `https://reports.invalid/v1/reports`. That reserved hostname is the only destination the worker accepts. There is no remote configuration or deploy script.
 
-The [demo](../services/reporting/demo.js) prints a synthetic draft, submits it twice using the same ID and verifies that local D1 contains a single matching row. Both queue acknowledgments should show the same receipt. The database is temporary. The [delivery tests](../services/reporting/test/delivery.test.js) independently wait for concurrent deliveries and check the stored values, even after conflicting retries, and simulate a storage outage followed by recovery.
+The [demo](../services/reporting/demo.js) submits the same synthetic draft twice and checks that both queue receipts match its ID. It stops when it sees one matching row in the temporary D1 database. The retry may still be pending at that point.
+
+Use `npm test` to check duplicate handling. The [delivery tests](../services/reporting/test/delivery.test.js) wait for all six concurrent deliveries and a conflicting retry, then check that the original row and expiry are unchanged. They also simulate a storage outage and recovery. The required [Dashboard and generated files job](../.github/workflows/tests.yml) runs the reporting tests on pull requests.
 
 ## What each component can access
 
