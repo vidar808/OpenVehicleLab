@@ -77,6 +77,32 @@ def test_environment_overrides_cannot_filter_tests_or_redirect_installs(tmp_path
     assert Path(env["PYTHONPYCACHEPREFIX"]).is_dir()
 
 
+@pytest.mark.parametrize("tool", ["node", "npm"])
+def test_bootstrap_version_mismatch_stops_before_install(tmp_path, monkeypatch, capsys, tool):
+    monkeypatch.setattr(bootstrap, "ROOT", tmp_path)
+    monkeypatch.setattr(bootstrap, "source_state", lambda root: {"binding_errors": []})
+    (tmp_path / ".python-version").write_text(".".join(map(str, sys.version_info[:3])))
+    (tmp_path / ".node-version").write_text("22.0.0")
+    (tmp_path / ".npm-version").write_text("10.8.1")
+    versions = {"node": "v22.0.0", "npm": "10.8.1"}
+    versions[tool] = "9.0.0"
+
+    def capture(command, root, env):
+        assert command[1:] == ["--version"]
+        return versions[command[0]]
+
+    monkeypatch.setattr(bootstrap, "capture", capture)
+    monkeypatch.setattr(subprocess, "run", lambda *a, **kw: pytest.fail("unexpected install"))
+    assert bootstrap.install(skip_browser=True) == 1
+    error = capsys.readouterr().err
+    assert f"Install {tool} {bootstrap.pin(tmp_path, tool)}; found 9.0.0" in error
+    if tool == "npm":
+        assert 'npm install --prefix "$HOME/.local/ovl-npm" npm@10.8.1' in error
+        assert 'export PATH="$HOME/.local/ovl-npm/node_modules/.bin:$PATH"' in error
+    else:
+        assert "ovl-npm" not in error
+
+
 def test_frontend_lock_check_detects_compatible_but_unlocked_version(tmp_path):
     packages = {"": {"version": "1"}, "node_modules/example": {"version": "1.2.3", "integrity": "hash"},
                 "node_modules/optional": {"version": "2.0.0", "optional": True}}
