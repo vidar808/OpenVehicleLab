@@ -88,7 +88,7 @@ export function AttentionList({ items, empty }: { items: AttentionItem[]; empty:
               <div className="notice-detail">{localizeText(it.detail, settings)}</div>
               {it.basis && (
                 <div className="notice-basis">
-                  Basis: <strong>{it.basis === "illustrative" ? "illustrative threshold (not a manufacturer limit)" : it.basis.replace("_", " ")}</strong>
+                  Basis: <strong>{it.basis === "vehicle_reported" ? "reported by the vehicle" : "manufacturer reference"}</strong>
                   {it.gate && <> · Assessment withheld: {it.gate}</>}
                 </div>
               )}

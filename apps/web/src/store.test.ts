@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attentionItems, LiveStore, sweepView } from "./store";
+import { activeExamples, attentionItems, LiveStore, sweepView } from "./store";
 import { checkSeq, type BatchMessage } from "./stream";
 import { age, display } from "./format";
 import type { FindingRec, Measurement, Sweep } from "./api";
@@ -140,14 +140,35 @@ describe("attention", () => {
     const s = new LiveStore();
     const f = (rule_id: string, proposed: string): FindingRec => ({
       record: "finding", rule_id, rule_version: "0.1.0", title: rule_id, state: "raised", proposed, assessment: "unknown",
-      basis: "illustrative", gate_reason: "synthetic simulator data", signals: [], value: 1, unit: null, threshold: null,
+      basis: "vehicle_reported", gate_reason: "synthetic simulator data", signals: [], value: 1, unit: null, threshold: null,
       explanation: "x", context: {}, since_ns: 0, t_ns: 1, epoch: 1,
     } as unknown as FindingRec);
-    s.applyBatch(batch(1, [f("coolant.high", "advisory"), f("mil.on", "critical")]), OK);
+    s.applyBatch(batch(1, [f("dtc.stored", "advisory"), f("mil.on", "critical")]), OK);
     const items = attentionItems(s.state);
-    expect(items.map((i) => i.id)).toEqual(["finding-mil.on", "finding-coolant.high"]);
-    expect(items[1]).toMatchObject({ tone: "amber", basis: "illustrative", gate: "synthetic simulator data", area: "engine" });
+    expect(items.map((i) => i.id)).toEqual(["finding-mil.on", "finding-dtc.stored"]);
+    expect(items[1]).toMatchObject({ tone: "amber", basis: "vehicle_reported", gate: "synthetic simulator data", area: "diagnostics" });
   });
+  it.each(["coolant.warming", "coolant.high", "battery.block_spread", "battery.sensor_step", "battery.current_soc_consistency"])(
+    "routes %s by basis and removes cleared or unsupported results", (rule_id) => {
+      const s = new LiveStore();
+      const f: FindingRec = {
+        record: "finding", rule_id, rule_version: "1", title: rule_id, state: "raised", proposed: "critical",
+        assessment: "unknown", basis: "illustrative", signals: [], value: 1, threshold: 0.5,
+        explanation: "example", since_ns: 0, t_ns: 1, epoch: 1,
+      };
+      let seq = 0;
+      for (const basis of ["illustrative", "observed", "user", "vehicle_reported", "oem"] as const) {
+        for (const state of ["raised", "updated", "unknown", "raised", "cleared"] as const) {
+          const row = { ...f, state, basis, t_ns: ++seq };
+          s.applyBatch(batch(seq, [row]), OK);
+          const active = state === "raised" || state === "updated";
+          const reported = basis === "vehicle_reported" || basis === "oem";
+          expect(activeExamples(s.state)).toEqual(active && !reported ? [row] : []);
+          expect(attentionItems(s.state).map(a => a.id)).toEqual(active && reported ? [`finding-${rule_id}`] : []);
+        }
+      }
+    },
+  );
   it("cleared findings leave the list", () => {
     const s = new LiveStore();
     const f = { record: "finding", rule_id: "coolant.high", rule_version: "1", title: "t", state: "cleared", proposed: "unknown",

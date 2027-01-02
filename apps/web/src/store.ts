@@ -276,6 +276,14 @@ export interface AttentionItem {
 const SYSTEM_AREA: Record<string, string> = { hv_battery: "battery", engine: "engine", vehicle: "engine" };
 const RULE_AREA: Record<string, string> = { coolant: "engine", battery: "battery", dtc: "diagnostics", mil: "diagnostics" };
 
+// A rule can propose a severity even when its only basis is an example.
+export const isExample = (f: FindingRec) => f.basis !== "vehicle_reported" && f.basis !== "oem";
+export const isRaised = (f: FindingRec) => f.state === "raised" || f.state === "updated";
+export const activeExamples = (st: LiveState) =>
+  Object.values(st.findings).filter(f => isRaised(f) && isExample(f));
+
+export const findingArea = (f: FindingRec) => RULE_AREA[f.rule_id.split(".")[0]] ?? "overview";
+
 /** Things a person should look at, most important first. No health score. */
 export function attentionItems(st: LiveState, catalog: { id: string; name: string }[] = []): AttentionItem[] {
   const out: AttentionItem[] = [];
@@ -299,11 +307,11 @@ export function attentionItems(st: LiveState, catalog: { id: string; name: strin
                detail: `${e.detail ?? ""}. Only standard OBD requests are sent to this unit; its car-specific readings are switched off until the profile matches.`, area: "diagnostics" });
   }
   const order: Record<string, number> = { critical: 0, advisory: 1, warming: 2 };
-  const active = Object.values(st.findings).filter((f) => f.state === "raised" || f.state === "updated")
+  const active = Object.values(st.findings).filter(f => isRaised(f) && !isExample(f))
     .sort((a, b) => (order[a.proposed] ?? 9) - (order[b.proposed] ?? 9));
   for (const f of active) {
     const tone: Tone = f.proposed === "critical" ? "red" : f.proposed === "warming" ? "blue" : "amber";
-    out.push({ id: `finding-${f.rule_id}`, tone, title: f.title, detail: f.explanation, area: RULE_AREA[f.rule_id.split(".")[0]] ?? "overview",
+    out.push({ id: `finding-${f.rule_id}`, tone, title: f.title, detail: f.explanation, area: findingArea(f),
                basis: f.basis, gate: f.gate_reason });
   }
   if (st.sweep && !st.sweep.complete) {

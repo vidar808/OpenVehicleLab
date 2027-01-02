@@ -1,7 +1,7 @@
 // Rubric dimensions C (content clarity) and X (nothing leaves this computer).
 import { expect, test, type Page } from "@playwright/test";
 import { stopCurrent } from "../helpers";
-import { attention, metric, setSettings, startSim, tab, TABS, visibleText, waitVirtual } from "./lib";
+import { attention, metric, setSettings, startPreview, startSim, tab, TABS, visibleText, waitVirtual } from "./lib";
 
 test.beforeEach(async ({ page }) => { await page.goto("/"); });
 test.afterEach(async ({ page }) => { await stopCurrent(page); await page.evaluate(() => localStorage.clear()); });
@@ -16,7 +16,7 @@ async function prose(page: Page) {
 
 async function tour(page: Page, cb: (where: string) => Promise<void>) {
   for (const [sc, at] of [["missing_block_15", 5], ["sensor_discontinuity", 22], ["stale_thermal", 30], ["block_deviation", 60], ["truncated_reply", 20]] as const) {
-    await startSim(page, sc, 20);
+    await startPreview(page, sc, 20);
     await waitVirtual(page, at);
     for (const t of TABS) { await tab(page, t); await cb(`${sc}/${t}`); }
     await tab(page, "Overview");
