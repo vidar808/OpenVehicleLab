@@ -1,12 +1,19 @@
 # OpenVehicleLab
 
-**Open-source vehicle diagnostics and research.** Explore 19 simulated scenarios without a car or scanner. The dashboard runs locally and cannot connect to a vehicle yet.
+**Open-source vehicle diagnostics you can explore without a car.** Follow engine, battery and fault-code data through a simulated drive, on a dashboard that runs on your own computer.
 
-![The simulator has voltages for 16 of 17 battery blocks. A striped gap marks block 15.](docs/assets/missing-reading.png)
+[![Tests](https://github.com/vidar808/OpenVehicleLab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/vidar808/OpenVehicleLab/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
-**Try it.** After [setup](#try-it-in-a-few-minutes), start `missing_block_15` in **Sessions** and open **Hybrid battery**. The simulator reports no value for block 15, so the dashboard leaves the voltage spread and ranking unknown.
+[Try it](#try-it-in-a-few-minutes) · [See what it does](#what-you-can-do) · [Documentation](docs/README.md) · [Contribute](#help-build-it) · [Discussions](https://github.com/vidar808/OpenVehicleLab/discussions)
 
-Have an [existing observation](COMMUNITY.md#share-one-observation) from another vehicle? [Prepare a private worksheet](docs/community/vehicle-observation.txt) or [suggest a feature](https://github.com/vidar808/OpenVehicleLab/discussions/12). All makes are welcome.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/dashboard-light.png">
+  <img src="docs/assets/dashboard-dark.png" alt="Dashboard panels from a simulated drive. Tiles show coolant, engine speed, vehicle speed, engine intake air, battery current and state of charge. Charts trace engine and vehicle speed across the drive, beside the voltages of 17 battery blocks with the lowest one highlighted.">
+</picture>
+
+*Dashboard panels during a simulated hybrid drive.*
+
+There are 19 simulated scenarios to try, and you don't need a scanner. The dashboard cannot connect to a vehicle yet. [See where the project stands](#where-the-project-stands).
 
 ## Try it in a few minutes
 
@@ -24,12 +31,7 @@ Open the address it prints and try one example from the hybrid simulator.
 2. In **Drive review**, select the recording and choose **Analyze drive**.
 3. Set the connection epoch to **2** and choose **Investigate battery**.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/block-heatmap-light.png">
-  <img src="docs/assets/block-heatmap-dark.png" alt="Heatmap of 17 hybrid battery blocks over 135 seconds. Block 9 turns bright for about a minute, reading 401 millivolts below the others.">
-</picture>
-
-*A simulated hybrid battery with 17 blocks. Block 9 drops 0.4 V below the rest late in the drive.*
+You should see one battery block drop well below the others late in the drive.
 
 The command is still called `toyotascan`, the project's original name.
 
@@ -45,9 +47,18 @@ The command is still called `toyotascan`, the project's original name.
 
 <img src="docs/assets/fault-codes.png" width="620" alt="Fault code table listing stored, pending and permanent results for two simulated modules.">
 
-**Watch a simulated battery block sag under load.** The threshold is an example, so the dashboard keeps the health assessment at "unknown".
+**Find the battery block that behaves differently.** Each row is one of 17 blocks in a simulated hybrid battery. Block 9 drops 0.4 V below the rest late in the drive.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/block-heatmap-light.png">
+  <img src="docs/assets/block-heatmap-dark.png" alt="Heatmap of 17 hybrid battery blocks over 135 seconds. Block 9 turns bright for about a minute, reading 401 millivolts below the others.">
+</picture>
+
+**Watch a simulated battery block sag under load.** As the load rises, block 9 falls away from the others. The threshold is only an example, so the dashboard keeps the health assessment at "unknown".
 
 ![Animation of 17 battery block voltages. Block 9 falls when the load rises and a finding appears beside the chart.](docs/assets/block-sag.gif)
+
+**See what is missing.** Start the `missing_block_15` scenario and open **Hybrid battery**. Block 15 reports no value, so the dashboard won't rank the blocks or work out a voltage spread.
 
 You can also [compare drives under similar conditions](docs/30-drive-history.md), [log maintenance](docs/31-maintenance-history.md), and [work through competing explanations](docs/32-diagnostic-investigations.md) for a fault. From the [command line](docs/command-line.md) you can create reports, redacted exports and backups.
 

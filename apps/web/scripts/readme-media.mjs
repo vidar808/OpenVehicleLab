@@ -47,7 +47,7 @@ async function simulate(page, scenario, speed, seconds) {
   await tab(page, "Sessions");
   await page.getByLabel("Scenario").selectOption(scenario);
   await page.getByLabel("Speed").selectOption(String(speed));
-  await page.getByLabel("Duration (s, optional)").fill(String(seconds));
+  await page.getByLabel("Duration (s)", { exact: true }).fill(String(seconds));
   await page.getByRole("button", { name: "Start simulation" }).click();
 }
 /** Screenshot the area spanning several elements, with a small margin. */
@@ -81,6 +81,49 @@ async function drive(browser, port, scheme) {
     await surface.click({ position: { x: box.width * 0.8, y: 8 * 25 + 12 } });   // inside the invented deviation
     await sleep(400);
     await span(page, [battery.locator(".battery-inspector"), battery.locator(".battery-legend")], join(out, `block-heatmap-${scheme}.png`));
+  });
+}
+
+/** Real panels from one simulated drive: engine and road speed beside the battery, within a second of each other. */
+async function hero(browser, port, scheme) {
+  const sessions = join(work, `hero-${scheme}`); mkdirSync(sessions);
+  await dashboard(browser, port, sessions, scheme, async first => {
+    // Run most of the drive before opening the other pages; they load the chart history themselves.
+    await simulate(first, "full_trip", 10, 300);
+    const end = Date.now() + 180_000;
+    const reach = async (page, t, pause) => {
+      while (await virtualTime(page) < t) { if (Date.now() > end) throw new Error(`The simulated drive did not reach ${t} s in time`); await sleep(pause); }
+    };
+    await reach(first, 245, 100);
+    const open = async (width, name) => {
+      const page = await browser.newPage({ viewport: { width, height: 1400 }, deviceScaleFactor: 2, colorScheme: scheme });
+      await page.goto(`http://127.0.0.1:${port}/`);
+      await tab(page, name);
+      return page;
+    };
+    const [wide, engine, battery] = await Promise.all([open(1040, "Engine"), open(532, "Engine"), open(532, "Hybrid battery")]);
+    await reach(wide, 274, 50);
+    const shot = async locator => (await locator.screenshot()).toString("base64");
+    const [tiles, speed, blocks] = await Promise.all([shot(wide.locator(".kpis").first()),
+      shot(panel(engine, "Engine and vehicle speed")), shot(panel(battery, "Block voltages"))]);
+    await battery.addStyleTag({ content: ".panel{background:transparent!important}" });   // the tiles stand on the page here
+    const charge = await shot(panel(battery, "Current and state of charge").locator(".kpis").first());
+    const at = await virtualTime(wide);
+    if (at > 294) throw new Error(`Captured too late, at ${at} s`);
+    await Promise.all([wide, engine, battery].map(p => p.close()));
+    const dark = scheme === "dark", ground = dark ? "#0b121d" : "#f3f6fa", img = (data, css) => `<img style="${css}" src="data:image/png;base64,${data}">`;
+    const page = await browser.newPage({ viewport: { width: 1040, height: 900 }, deviceScaleFactor: 2 });
+    await page.setContent(`<style>
+      body{margin:0;background:${ground};font-family:system-ui,"Segoe UI",sans-serif}
+      main{width:1000px;padding:20px;color:${dark ? "#e9f0f8" : "#172638"}}
+      header{display:flex;justify-content:space-between;align-items:center;margin:0 2px 16px} b{font-size:22px;letter-spacing:-.01em}
+      b i{font-style:normal;color:${dark ? "#76b7ff" : "#1263bb"}} span{font-size:14px;color:${dark ? "#efbe64" : "#7d4f07"}}
+      img{display:block} section{display:flex;justify-content:space-between;align-items:flex-start;margin-top:14px}
+      </style><main><header><b>OpenVehicle<i>Lab</i></b><span>Simulated drive, not a real vehicle</span></header>
+      ${img(tiles, "width:1000px")}<section>${img(speed, "width:492px")}<div>${img(blocks, "width:492px")}${img(charge, "width:492px;margin-top:14px")}</div></section></main>`);
+    await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+    await page.locator("main").screenshot({ path: join(out, `dashboard-${scheme}.png`) });
+    await page.close();
   });
 }
 
@@ -126,16 +169,16 @@ async function codes(browser, port) {
 
 /** 1280x640 card for the repository's social preview setting. */
 async function card(browser) {
-  const image = readFileSync(join(out, "drive-timeline.png")).toString("base64");
+  const image = readFileSync(join(out, "dashboard-dark.png")).toString("base64");
   const page = await browser.newPage({ viewport: { width: 1280, height: 640 } });
   await page.setContent(`<style>
     body{margin:0;width:1280px;height:640px;overflow:hidden;background:#0a0f1a;color:#f2f6fb;font-family:system-ui,"Segoe UI",sans-serif}
-    main{margin:24px auto 0;width:1000px} h1{font-size:64px;line-height:1.08;margin:0 0 10px;letter-spacing:-.02em}
-    span{color:#79bfff} p{font-size:29px;line-height:1.25;margin:0;color:#c0cee1}
-    img{display:block;width:100%;margin-top:18px}
+    main{position:absolute;left:48px;top:190px;width:390px} h1{font-size:44px;line-height:1.1;margin:0 0 22px;letter-spacing:-.02em}
+    span{color:#79bfff} p{font-size:27px;line-height:1.35;margin:0 0 22px;color:#c0cee1}
+    img{position:absolute;left:456px;top:64px;width:784px;border:1px solid #2b3a4d;border-radius:14px}
     </style><main><h1>OpenVehicle<span>Lab</span></h1>
-    <p>Open-source vehicle diagnostics and research.<br>Explore simulated drives. Help build coverage across makes.</p>
-    <img src="data:image/png;base64,${image}" alt="Timeline of a simulated drive"></main>`);
+    <p>Open-source vehicle diagnostics you can explore without a car.</p></main>
+    <img src="data:image/png;base64,${image}" alt="Dashboard panels from a simulated drive">`);
   await page.locator("img").evaluate(i => i.decode());
   await page.screenshot({ path: join(out, "social-preview.png") });
   await page.close();
@@ -145,6 +188,7 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 try {
   const all = {
+    "hero-dark": () => hero(browser, 8825, "dark"), "hero-light": () => hero(browser, 8826, "light"),
     "heatmap-dark": () => drive(browser, 8821, "dark"), "heatmap-light": () => drive(browser, 8822, "light"),
     sag: () => live(browser, 8823), codes: () => codes(browser, 8824), card: () => {},
   };
