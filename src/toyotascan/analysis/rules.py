@@ -180,6 +180,20 @@ class RuleEngine:
             since_ns=min(st.since_ns, t_ns), t_ns=t_ns, epoch=self.epoch,
         )
 
+    @staticmethod
+    def _recovery_explanation(rule: RuleDef, value: float) -> str | None:
+        """The trigger no longer holds, but the clear condition has not been met."""
+        unit = f" {rule.unit}" if rule.unit else ""
+        if rule.kind == "context_state":
+            return f"Current reading {value:g}{unit}. This rule clears at {rule.clear_above:g}{unit} or higher."
+        if rule.kind == "channel_spread":
+            # Signed temperatures are differences for the dashboard's unit conversion.
+            return f"Current spread {value:+g}{unit}. This rule clears below {rule.clear_below:+g}{unit}."
+        if rule.kind in ("threshold", "sweep_spread"):
+            label = "spread" if rule.kind == "sweep_spread" else "reading"
+            return f"Current {label} {value:g}{unit}. This rule clears below {rule.clear_below:g}{unit}."
+        return None
+
     # -- core state machine ------------------------------------------------------
     def _evaluate(self, rule: RuleDef, t_ns: int, met: bool | None, *, value=None, threshold=None,
                   clear: bool | None = None, context=None, inputs=None, origin=None) -> list[Finding]:
@@ -214,8 +228,9 @@ class RuleEngine:
                                          explanation=f"{rule.title}: back within the clear condition"))
             elif t_ns - st.last_emit_ns >= self.UPDATE_EVERY_NS:
                 st.last_emit_ns = t_ns
+                explanation = None if met else self._recovery_explanation(rule, value)
                 out.append(self._finding(rule, "updated", t_ns, value=value, threshold=threshold, context=context,
-                                         inputs=inputs, origin=origin))
+                                         inputs=inputs, origin=origin, explanation=explanation))
         return out
 
     # -- inputs --------------------------------------------------------------------

@@ -56,6 +56,52 @@ def test_high_coolant_respects_persistence_and_hysteresis(profile):
     assert "rpm" in r.explanation and r.context["coolant"] is not None
 
 
+def test_recovering_block_spread_reports_the_clear_condition(profile):
+    updates = [f for f in findings(profile, "block_deviation")
+               if f.rule_id == "battery.block_spread" and f.state == "updated" and 0.20 <= f.value < 0.30]
+    assert updates
+    for f in updates:
+        assert f"{f.value:g} V" in f.explanation and "below 0.2 V" in f.explanation
+        assert "exceeds" not in f.explanation
+        assert f.threshold == 0.30 and f.assessment is HealthAssessment.UNKNOWN
+
+
+@pytest.mark.parametrize("rule_id,trigger,inside,clear_at,expected", [
+    ("coolant.high", 105, 102, 99, "below 100 degC"),
+    ("coolant.warming", 59, 62, 65, "at 65 degC or higher"),
+    ("battery.temperature_spread", 7, 5, 3, "below +4 degC"),
+    ("battery.block_spread", 0.4, 0.22, 0.19, "below 0.2 V"),
+])
+def test_active_rule_between_boundaries(profile, rule_id, trigger, inside, clear_at, expected):
+    engine = RuleEngine(RULES, profile.profile_id)
+    rule = next(r for r in engine.rules if r.id == rule_id)
+    low = rule.kind == "context_state"
+    threshold = rule.raise_below if low else rule.raise_above
+
+    def sample(seconds, value):
+        met = value < threshold if low else value > threshold
+        clear = value >= rule.clear_above if low else value < rule.clear_below
+        return engine._evaluate(rule, int(seconds * 1e9), met, value=value, threshold=threshold, clear=clear,
+                                context={"rpm": 1000, "lowest": "09", "highest": "TB1", "current": 5, "soc": 60})
+
+    assert not sample(0, threshold)
+    raised_now = sample(1, trigger)
+    start = 1 + rule.persistence_s
+    if rule.persistence_s:
+        assert not raised_now
+        raised_now = sample(start, trigger)
+    assert [f.state for f in raised_now] == ["raised"]
+    assert not sample(start + 9, inside)
+    for offset, value in [(10, inside), (20, threshold), (30, inside if low else rule.clear_below)]:
+        update, = sample(start + offset, value)
+        assert update.state == "updated" and update.since_ns == 1_000_000_000
+        assert expected in update.explanation
+        assert "has stayed above" not in update.explanation and "exceeds" not in update.explanation
+        assert "below the illustrative" not in update.explanation
+    cleared, = sample(start + 31, clear_at)
+    assert cleared.state == "cleared"
+
+
 def test_missing_block_never_feeds_spread(profile):
     # Block 15 missing: no complete sweep, so no spread conclusion at all.
     assert not raised(findings(profile, "missing_block_15"), "battery.block_spread")
