@@ -1,14 +1,12 @@
 # OpenVehicleLab
 
-**Open-source vehicle diagnostics and research.** Trace a fault code to the module that reported it, compare sensor readings and see exactly where a recording has gaps.
+**Open-source vehicle diagnostics and research.** Explore 19 simulated scenarios without a car or scanner. The dashboard runs locally and cannot connect to a vehicle yet.
 
-We're building coverage across makes, model years and powertrains. **What would you like to understand about your car or truck?** [Join the discussion](https://github.com/vidar808/OpenVehicleLab/discussions/12) or [share an existing observation](COMMUNITY.md#share-one-observation). Gasoline, diesel, hybrid and electric vehicles are all welcome.
+![The simulator has voltages for 16 of 17 battery blocks. A striped gap marks block 15.](docs/assets/missing-reading.png)
 
-Today you can explore 19 simulated scenarios on your own computer, without a car or scanner. The dashboard can't connect to a vehicle yet.
+**Try it.** After [setup](#try-it-in-a-few-minutes), start `missing_block_15` in **Sessions** and open **Hybrid battery**. The simulator reports no value for block 15, so the dashboard leaves the voltage spread and ranking unknown.
 
-![Timeline of a simulated drive showing engine, motion, battery and temperature states, with a hatched gap where the connection dropped.](docs/assets/drive-timeline.png)
-
-*Five minutes of simulated driving. The hatched band marks a 15-second connection loss. The dashboard leaves the gap visible.*
+Have an [existing observation](COMMUNITY.md#share-one-observation) from another vehicle? [Prepare a private worksheet](docs/community/vehicle-observation.txt) or [suggest a feature](https://github.com/vidar808/OpenVehicleLab/discussions/12). All makes are welcome.
 
 ## Try it in a few minutes
 
@@ -36,6 +34,12 @@ Open the address it prints and try one example from the hybrid simulator.
 The command is still called `toyotascan`, the project's original name.
 
 ## What you can do
+
+**Find gaps in a drive.** Follow the engine, battery and vehicle as the connection drops and returns.
+
+![Timeline of a simulated drive showing engine, motion, battery and temperature states, with a hatched gap where the connection dropped.](docs/assets/drive-timeline.png)
+
+*Five minutes of simulated driving. The hatched band marks a 15-second connection loss. The dashboard leaves the gap visible.*
 
 **Read fault codes by module.** See which modules reported codes, which reported none and which never answered.
 
