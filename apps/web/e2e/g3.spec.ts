@@ -1,6 +1,7 @@
 // G3 offline task checks (docs/03-requirements-and-ux.md). These are
 // automated proxies; the timed owner walkthrough is still a manual step.
 import { expect, test } from "@playwright/test";
+import { example } from "./rubric/lib";
 import { api, startViaUi, stopCurrent, waitFinished } from "./helpers";
 
 test.beforeEach(async ({ page }) => {
@@ -9,14 +10,13 @@ test.beforeEach(async ({ page }) => {
   await stopCurrent(page);
 });
 
-test("task 1: source mode and attention item are identifiable on the overview", async ({ page }) => {
+test("task 1: source mode and example result are identifiable on the overview", async ({ page }) => {
   await startViaUi(page, "block_deviation", 20, 60);
   await page.getByRole("tab", { name: "Overview" }).click();
   const status = page.getByRole("status", { name: "Session status" });
   await expect(status.getByText("SIMULATION", { exact: true })).toBeVisible();
   await expect(page.getByText("Simulation — synthetic data, not your vehicle")).toBeVisible();
-  const attention = page.getByRole("list", { name: "Attention items" });
-  await expect(attention.getByText("Battery block voltage spread")).toBeVisible({ timeout: 30_000 });
+  await example(page, "Battery block voltage spread", 30_000);
   // No health score anywhere.
   await expect(page.getByText(/health score\s*\d/i)).toHaveCount(0);
   await stopCurrent(page);
@@ -32,10 +32,10 @@ test("task 2: a missing battery block can be located", async ({ page }) => {
   await stopCurrent(page);
 });
 
-test("task 3: an amber state explains its context and illustrative basis", async ({ page }) => {
+test("task 3: an example explains its context and illustrative basis", async ({ page }) => {
   await startViaUi(page, "block_deviation", 20, 60);
   await page.getByRole("tab", { name: "Overview" }).click();
-  const item = page.getByRole("list", { name: "Attention items" }).getByRole("listitem").filter({ hasText: "Battery block voltage spread" });
+  const item = await example(page, "Battery block voltage spread");
   await expect(item).toBeVisible({ timeout: 30_000 });
   await expect(item).toContainText(/lowest block 09/);
   await expect(item).toContainText("illustrative threshold (not a manufacturer limit)");

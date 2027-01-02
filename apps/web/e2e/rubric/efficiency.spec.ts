@@ -1,7 +1,7 @@
 // Rubric dimension E: task efficiency. Interactions are counted explicitly.
 import { expect, test } from "@playwright/test";
 import { api, stopCurrent, waitFinished } from "../helpers";
-import { attention, metric, startSim, tab, waitVirtual } from "./lib";
+import { attention, example, examples, metric, startPreview, startSim, tab, waitVirtual } from "./lib";
 
 test.beforeEach(async ({ page }) => { await page.goto("/"); });
 test.afterEach(async ({ page }) => { await stopCurrent(page); });
@@ -11,24 +11,32 @@ for (const vp of [{ w: 1280, h: 800 }, { w: 810, h: 1080 }, { w: 393, h: 852 }])
     await page.setViewportSize({ width: vp.w, height: vp.h });
     // The finding clears around virtual 61 s. Measure inside its active window;
     // at 2x there is about 15 wall seconds before the designed clear condition.
-    await startSim(page, "block_deviation", 2);
+    await startPreview(page, "block_deviation", 2);
     await waitVirtual(page, 30);
     await tab(page, "Overview");
     // Backend virtual time can advance before its finding reaches this page.
     // Require the rendered fixture before measuring; visibility alone does not
     // satisfy the unchanged first-viewport position assertion below.
-    await expect(attention(page).filter({ hasText: "Battery block voltage spread" })).toBeVisible();
+    const reference = await example(page, "Battery block voltage spread");
     await page.evaluate(() => window.scrollTo(0, 0));
-    const badge = await page.getByRole("status", { name: "Session status" }).getByText("SIMULATION", { exact: true }).boundingBox();
+    const mode = page.getByRole("status", { name: "Session status" }).getByText("SIMULATION", { exact: true });
+    const exampleMode = await mode.boundingBox();
+    expect(exampleMode && exampleMode.y >= 0 && exampleMode.y + exampleMode.height <= vp.h).toBeTruthy();
+    const bounds = await reference.locator(".notice-title").boundingBox();
+    expect(bounds && bounds.y >= 0 && bounds.y + bounds.height <= vp.h, "example title in viewport").toBeTruthy();
+    await startPreview(page, "missing_block_15", 2);
+    await expect(attention(page).filter({ hasText: "Battery sweep incomplete" })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const badge = await mode.boundingBox();
     const item = await attention(page).first().locator(".notice-title").boundingBox();
     metric(test.info(), "top attention item bottom (px)", Math.round((item?.y ?? 0) + (item?.height ?? 0)));
-    expect(badge && badge.y + badge.height <= vp.h).toBeTruthy();
-    expect(item && item.y + item.height <= vp.h, `attention item title ends at ${item && item.y + item.height}px, viewport ${vp.h}px`).toBeTruthy();
+    expect(badge && badge.y >= 0 && badge.y + badge.height <= vp.h).toBeTruthy();
+    expect(item && item.y >= 0 && item.y + item.height <= vp.h, `attention item title ends at ${item && item.y + item.height}px, viewport ${vp.h}px`).toBeTruthy();
   });
 }
 
 test("E2 battery block problem located in at most 2 interactions", async ({ page }) => {
-  await startSim(page, "missing_block_15", 20);
+  await startPreview(page, "missing_block_15", 20);
   await waitVirtual(page, 3);
   await tab(page, "Overview");
   let n = 0;
@@ -39,10 +47,20 @@ test("E2 battery block problem located in at most 2 interactions", async ({ page
 });
 
 test("E3 amber explanation, basis and gate on the Overview with no interaction", async ({ page }) => {
-  await startSim(page, "block_deviation", 2);
+  await startPreview(page, "block_deviation", 2);
   await waitVirtual(page, 30);
   await tab(page, "Overview");
-  const item = attention(page).filter({ hasText: "Battery block voltage spread" });
+  const reference = await example(page, "Battery block voltage spread");
+  await expect(reference.locator(".notice-detail")).not.toBeEmpty();
+  await expect(reference).toContainText("Basis");
+  await expect(reference).toContainText("Assessment withheld");
+  await startPreview(page, "stored_dtcs", 2);
+  await tab(page, "Diagnostics");
+  await page.getByRole("button", { name: "Read fault codes" }).click();
+  await expect(page.locator("code.dtc").first()).toBeVisible();
+  await tab(page, "Overview");
+  const item = attention(page).filter({ hasText: "Stored or permanent fault codes reported" });
+  await expect(item).toHaveAttribute("data-tone", "amber");
   await expect(item.locator(".notice-detail")).not.toBeEmpty();
   await expect(item).toContainText("Basis");
   await expect(item).toContainText("Assessment withheld");
@@ -85,11 +103,12 @@ test("E6 every attention item links to where it can be investigated", async ({ p
   let items = 0;
   for (const [sc, at] of [["block_deviation", 30], ["missing_block_15", 3], ["stale_thermal", 30], ["ignition_off", 32],
                           ["unknown_calibration", 3], ["sensor_discontinuity", 22], ["cold_start", 5]] as const) {
-    await startSim(page, sc, sc === "block_deviation" ? 2 : 20);
+    await startPreview(page, sc, sc === "block_deviation" ? 2 : 20);
     await waitVirtual(page, at);
     await tab(page, "Overview");
-    await expect(attention(page).first(), `${sc}: attention fixture must be present`).toBeVisible();
-    const scenarioItems = await attention(page).all();
+    const reference = ["block_deviation", "sensor_discontinuity", "cold_start"].includes(sc);
+    await expect((reference ? examples(page) : attention(page)).first(), `${sc}: fixture must be present`).toBeVisible();
+    const scenarioItems = await attention(page).or(examples(page)).all();
     expect(scenarioItems.length, `${sc}: at least one link must be checked`).toBeGreaterThan(0);
     for (const li of scenarioItems) {
       items++;
@@ -100,7 +119,7 @@ test("E6 every attention item links to where it can be investigated", async ({ p
 });
 
 test("E6 attention links open the right area", async ({ page }) => {
-  await startSim(page, "stale_thermal", 20);
+  await startPreview(page, "stale_thermal", 20);
   await waitVirtual(page, 30);
   await tab(page, "Overview");
   await attention(page).filter({ hasText: "not current" }).getByRole("button", { name: /^View/ }).click();

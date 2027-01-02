@@ -3,7 +3,7 @@
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { stopCurrent, waitFinished } from "../helpers";
-import { attention, startSim, tab, waitVirtual } from "./lib";
+import { attention, example, startSim, tab, waitVirtual } from "./lib";
 
 const OUT = process.env.TOYOTASCAN_QA_PREVIEWS
   ? `${process.env.TOYOTASCAN_QA_PREVIEWS}/comprehension-shots`
@@ -32,16 +32,16 @@ test("capture comprehension screenshots", async ({ page }) => {
   await tab(page, "Hybrid battery"); await shot(page, "case3-battery");
 
   await startSim(page, "sensor_discontinuity", 20); await waitVirtual(page, 22);
-  await tab(page, "Overview"); await expect(attention(page).filter({ hasText: "sensor step" })).toBeVisible(); await shot(page, "case4-overview");
+  await tab(page, "Overview"); await example(page, "Battery temperature sensor step"); await shot(page, "case4-overview");
 
   await startSim(page, "ignition_off", 20); await waitVirtual(page, 33);
-  await tab(page, "Overview"); await shot(page, "case5-overview");
+  await tab(page, "Overview"); await expect(attention(page).filter({ hasText: "Vehicle not answering" })).toBeVisible(); await shot(page, "case5-overview");
 
   await startSim(page, "block_deviation", 20, 90); await waitFinished(page);
   await tab(page, "Sessions"); await page.getByRole("button", { name: "Refresh" }).click();
   await page.locator("table tbody tr").filter({ hasText: "sim-block_deviation" }).first().getByRole("button", { name: "Replay" }).click();
   await tab(page, "Overview");
-  await expect(attention(page).filter({ hasText: "Battery block voltage spread" })).toBeVisible({ timeout: 40_000 });
+  await example(page, "Battery block voltage spread", 40_000);
   await shot(page, "case6-overview");
 
   await startSim(page, "disconnect", 2, 60); await tab(page, "Overview");

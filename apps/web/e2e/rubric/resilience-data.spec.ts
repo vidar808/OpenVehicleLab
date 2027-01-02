@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type WebSocketRoute } from "@playwright/test";
 import { api, stopCurrent, token, waitFinished } from "../helpers";
-import { attention, metric, startSim, status, tab, waitVirtual } from "./lib";
+import { attention, example, metric, startSim, status, tab, waitVirtual } from "./lib";
 
 const VIN = "SYNTHVN0000000001";
 
@@ -25,18 +25,27 @@ test("S1 losing the backend stream is shown and recovers on its own", async ({ p
   metric(test.info(), "loss shown after (ms) / reconnections", `${shown} / ${routes.length - 1}`);
 });
 
-test("S2 reload mid-session restores mode, attention and history", async ({ page }) => {
+test("S2 reload restores a data gap in attention", async ({ page }) => {
+  await page.goto("/");
+  await startSim(page, "missing_block_15", 2, 120);
+  const gap = attention(page).filter({ hasText: "Battery sweep incomplete" });
+  await expect(gap).toContainText("15");
+  await page.reload();
+  await expect(gap).toContainText("15", { timeout: 3000 });
+});
+
+test("S2 reload mid-session restores mode, example and history", async ({ page }) => {
   await page.goto("/");
   // Reload during the active interval, well before the designed clear at ~61 s.
   await startSim(page, "block_deviation", 2, 600);
   await waitVirtual(page, 30);
-  await expect(attention(page).filter({ hasText: "Battery block voltage spread" })).toBeVisible();
+  await example(page, "Battery block voltage spread");
   await tab(page, "Engine");
   const t0 = Date.now();
   await page.reload();
   await expect(page.getByRole("status", { name: "Session status" }).getByText("SIMULATION", { exact: true })).toBeVisible();
   await tab(page, "Overview");
-  await expect(attention(page).filter({ hasText: "Battery block voltage spread" })).toBeVisible({ timeout: 3000 });
+  await example(page, "Battery block voltage spread", 3000);
   await tab(page, "Engine");
   const drawn = await page.evaluate(() => Array.from(document.querySelectorAll("figure.chart canvas")).map((c) => {
     const cv = c as HTMLCanvasElement; const d = cv.getContext("2d")!.getImageData(0, 0, cv.width, cv.height).data;
@@ -129,7 +138,7 @@ test("D5 replay reproduces the recorded finding", async ({ page }) => {
   await page.getByRole("button", { name: "Refresh" }).click();
   await page.locator("table tbody tr").filter({ hasText: "sim-block_deviation" }).first().getByRole("button", { name: "Replay" }).click();
   await tab(page, "Overview");
-  await expect(attention(page).filter({ hasText: "Battery block voltage spread" })).toBeVisible({ timeout: 40_000 });
+  await example(page, "Battery block voltage spread", 40_000);
 });
 
 test("D6 diagnostics read flow tells the truth", async ({ page }) => {

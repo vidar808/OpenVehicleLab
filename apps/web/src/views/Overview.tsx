@@ -2,6 +2,7 @@ import { useApp, useLive } from "../context";
 import { attentionItems, sweepView } from "../store";
 import { fmt } from "../format";
 import { AttentionList, Badge, Notice, Panel, SignalTile } from "../components/ui";
+import { ExampleLimits } from "./Findings";
 import { modeText } from "../components/Header";
 
 // Areas a person expects from a "vehicle health" app, and what this build
@@ -28,6 +29,12 @@ export function Overview() {
   const dtcRead = Object.values(st.reports).some((r) => r.record === "dtc_report");
   const word = ses?.mode === "replay" ? "recorded" : "current";  // a replay has no current readings
 
+  const attention = (
+    <Panel title="Needs attention" sub={`${mode.label.toLowerCase()} · ${items.length} item${items.length === 1 ? "" : "s"}`}>
+      <AttentionList items={items} empty={ses ? <>No attention items in the available data. Coverage is limited. <strong>Vehicle health remains unknown.</strong></> : "No data yet."} />
+    </Panel>
+  );
+
   return (
     <div className="view">
       {ses?.mode === "simulation" && (
@@ -48,9 +55,12 @@ export function Overview() {
       )}
 
       <div className="grid-2">
-        <Panel title="Needs attention" sub={`${mode.label.toLowerCase()} · ${items.length} item${items.length === 1 ? "" : "s"}`}>
-          <AttentionList items={items} empty={ses ? <>Nothing raised by the active rules. <strong>This is not a statement of mechanical health:</strong> coverage is limited (see Coverage).</> : "No data yet."} />
-        </Panel>
+        <div className="overview-results">
+          {/* Keep warnings first and the example controls mounted when a warning arrives. */}
+          {items.length > 0 && attention}
+          <ExampleLimits />
+          {items.length === 0 && attention}
+        </div>
         <Panel title="Coverage" sub="What this profile can read; there is no overall health score">
           <ul className="coverage">
             {AREAS.map((a) => {

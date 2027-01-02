@@ -3,6 +3,7 @@
 // interface offers (simulation vs live, stale vs healthy, SOC vs health).
 // It cannot measure human understanding; the owner walkthrough does that.
 import { expect, test, type Page } from "@playwright/test";
+import { example } from "./rubric/lib";
 import { api, startViaUi, stopCurrent, waitFinished } from "./helpers";
 
 const results: { task: string; scenario: string; target_s: number; measured_s: number }[] = [];
@@ -62,12 +63,12 @@ test("W2 locate a battery block problem: wrong topology (wrong_topology_14)", as
   await stopCurrent(page);
 });
 
-test("W3 explain an amber state: sensor step (sensor_discontinuity)", async ({ page }) => {
+test("W3 explain an example: sensor step (sensor_discontinuity)", async ({ page }) => {
   await startViaUi(page, "sensor_discontinuity", 10, 40);
   await waitVirtual(page, 22);
-  await timed("explain amber state, context and basis", "sensor_discontinuity", 30, async () => {
+  await timed("explain example, context and basis", "sensor_discontinuity", 30, async () => {
     await page.getByRole("tab", { name: "Overview" }).click();
-    const item = page.getByRole("list", { name: "Attention items" }).getByRole("listitem").filter({ hasText: "Battery temperature sensor step" });
+    const item = await example(page, "Battery temperature sensor step");
     await expect(item).toContainText(/TB2 changed by \+2\d\.\d °C/);
     await expect(item).toContainText("illustrative threshold (not a manufacturer limit)");
     await expect(item).toContainText(/Assessment withheld/);

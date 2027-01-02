@@ -1,5 +1,5 @@
 import { useApp, useLive } from "../context";
-import { attentionItems } from "../store";
+import { activeExamples, attentionItems } from "../store";
 import { modeText } from "../components/Header";
 import { SignalTile } from "../components/ui";
 
@@ -10,6 +10,7 @@ export function Glance({ onExit }: { onExit: () => void }) {
   const items = attentionItems(st, catalog);
   const mode = modeText(st.status?.session?.mode);
   const top = items[0];
+  const examples = activeExamples(st).length;
   return (
     <div className="glance">
       <div className="glance-top">
@@ -23,9 +24,14 @@ export function Glance({ onExit }: { onExit: () => void }) {
         <SignalTile id="hv_battery.temperature.TB1" label="Battery temp" big />
       </div>
       <div className="notice glance-attention" data-tone={top?.tone ?? "muted"} aria-live="polite">
-        <div className="notice-title">{top ? `${items.length} item${items.length > 1 ? "s" : ""} need attention: ${top.title}` : "Nothing raised"}</div>
+        <div className="notice-title">{top ? `${items.length} item${items.length > 1 ? "s" : ""} ${items.length === 1 ? "needs" : "need"} attention: ${top.title}` : "No attention items in the available data"}</div>
         <div className="notice-detail">This view does not replace dashboard warning lamps.</div>
       </div>
+      {examples > 0 && (
+        <div className="muted glance-examples">
+          {examples} example {examples === 1 ? "rule" : "rules"} · See Overview for context. Assessment withheld.
+        </div>
+      )}
     </div>
   );
 }

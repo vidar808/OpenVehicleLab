@@ -14,17 +14,24 @@ export async function status(page: Page) {
 }
 
 /** Start a simulation through the API (fast; the UI path is covered by the task checks). */
-export async function startSim(page: Page, scenario: string, speed = 20, duration?: number, framing?: "direct" | "elm") {
+export async function startSim(page: Page, scenario: string, speed = 20, duration?: number, framing?: "direct" | "elm", record = true) {
   await stopCurrent(page);
   await expect.poll(async () => (await status(page)).session?.state ?? "none").not.toMatch(/running|starting/);
   const r = await api(page, "/api/v1/sessions", {
-    method: "POST", body: { mode: "simulation", scenario, speed, duration_s: duration ?? null, record: true, ...(framing ? { framing } : {}) },
+    method: "POST", body: { mode: "simulation", scenario, speed, duration_s: duration ?? null, record, ...(framing ? { framing } : {}) },
   });
   expect(r.ok(), await r.text()).toBeTruthy();
   const { id } = await r.json();
   // Wait until this page shows the new session, not the previous one.
   await expect.poll(() => page.evaluate((id) => document.body.textContent!.includes(`Session ${id}`), id)).toBe(true);
   // (a short session may already have finished; the session id is enough)
+}
+
+/** Display-only examples must not populate the catalogue used by later saved-case tests.
+ * Keep startSim's recording default for replay, export and persistence checks. */
+export async function startPreview(page: Page, scenario: string, speed: number, duration?: number) {
+  await startSim(page, scenario, speed, duration, undefined, false);
+  await expect(page.getByRole("status", { name: "Session status" }).getByText("Not recording", { exact: true })).toBeVisible();
 }
 
 export async function waitVirtual(page: Page, seconds: number, timeout = 90_000) {
@@ -42,6 +49,22 @@ export async function visibleText(page: Page): Promise<string> {
 
 export function attention(page: Page) {
   return page.getByRole("list", { name: "Attention items" }).getByRole("listitem");
+}
+
+export function examples(page: Page) {
+  return page.getByRole("list", { name: "Example rule results" }).getByRole("listitem");
+}
+
+/** A reference must still be discoverable, without occupying a warning slot. */
+export async function example(page: Page, title: string, timeout = 15_000) {
+  const item = examples(page).filter({ hasText: title });
+  await expect(item).toBeVisible({ timeout });
+  await expect(item.locator(".notice-title")).toHaveText(title);
+  await expect(item).toHaveAttribute("data-tone", "muted");
+  await expect(item.locator('[role="alert"], [data-tone]:not([data-tone="muted"])')).toHaveCount(0);
+  await expect(item).not.toContainText("Proposed:");
+  await expect(page.getByRole("region", { name: "Needs attention" })).not.toContainText(title);
+  return item;
 }
 
 export async function setSettings(page: Page, s: Record<string, unknown>) {

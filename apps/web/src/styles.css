@@ -207,6 +207,11 @@ main { padding: 20px 24px; flex: 1; outline: none; }
 .notice-basis { font-size: 12.5px; color: var(--muted); margin-top: 5px; }
 .notice-row { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
 .attention { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.overview-results { display: grid; min-width: 0; gap: 14px; }
+.example-limits { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.example-limits .notice-row { flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.example-limits .notice-row > div { flex: 1 1 18rem; min-width: 0; overflow-wrap: anywhere; }
+.example-limits .notice-detail { font-size: 14px; color: inherit; margin: 5px 0; font-variant-numeric: tabular-nums; }
 .attention-empty { font-size: 13px; color: var(--muted); padding: 6px 0; }
 
 .coverage { list-style: none; margin: 0; padding: 0; }

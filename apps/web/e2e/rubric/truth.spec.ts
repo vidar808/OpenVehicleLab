@@ -1,7 +1,7 @@
 // Rubric dimension T: truthfulness and interpretation (all critical).
 import { expect, test } from "@playwright/test";
 import { stopCurrent } from "../helpers";
-import { attention, metric, startSim, tab, TABS, visibleText, waitVirtual } from "./lib";
+import { attention, example, examples, metric, startPreview, startSim, tab, TABS, visibleText, waitVirtual } from "./lib";
 
 test.beforeEach(async ({ page }) => { await page.goto("/"); });
 test.afterEach(async ({ page }) => { await stopCurrent(page); });
@@ -15,7 +15,7 @@ const SCORE = /health score|health grade|\b\d{1,3}\s*\/\s*100\b|battery health:\
 test("T1 T2 T3 mode on every tab, no live claim, no health score — all scenarios", async ({ page }) => {
   let checks = 0;
   for (const sc of SCENARIOS) {
-    await startSim(page, sc, 20, 30);
+    await startPreview(page, sc, 20, 30);
     await waitVirtual(page, 3);
     for (const t of TABS) {
       await tab(page, t);
@@ -48,7 +48,7 @@ test("T1 mode shown during replay", async ({ page }) => {
 
 test("T4 stale values never read as current (stale_thermal, disconnect, ignition_off)", async ({ page }) => {
   const tbTiles = () => page.getByRole("button", { name: /^Battery temp TB1: / });
-  await startSim(page, "stale_thermal", 10, 60);
+  await startPreview(page, "stale_thermal", 10, 60);
   await waitVirtual(page, 30);
   await tab(page, "Overview");
   await expect(tbTiles()).toHaveAccessibleName(/Stale|No data/);
@@ -57,7 +57,7 @@ test("T4 stale values never read as current (stale_thermal, disconnect, ignition
     await expect(page.getByRole("button", { name: new RegExp(`^${n}: `) })).not.toHaveAccessibleName(/°C|°F/);
   }
 
-  await startSim(page, "disconnect", 2, 60);
+  await startPreview(page, "disconnect", 2, 60);
   await tab(page, "Overview");
   await waitVirtual(page, 21.5);
   const coolant = page.getByRole("button", { name: /^Coolant: / });
@@ -70,14 +70,14 @@ test("T4 stale values never read as current (stale_thermal, disconnect, ignition
   // Found by the comprehension agents: the data-age badge must not read as fresh while nothing is current.
   await expect(page.getByRole("status", { name: "Session status" })).toContainText("No current readings");
 
-  await startSim(page, "ignition_off", 10, 60);
+  await startPreview(page, "ignition_off", 10, 60);
   await waitVirtual(page, 33);
   await tab(page, "Overview");
   await expect(coolant).not.toHaveAccessibleName(/°C|°F/);
 });
 
 test("T5 SOC is charge level, not health (Overview, battery, Glance)", async ({ page }) => {
-  await startSim(page, "normal", 5, 30);
+  await startPreview(page, "normal", 5, 30);
   await waitVirtual(page, 2);
   await tab(page, "Overview");
   await expect(page.getByRole("button", { name: /^Battery state of charge/ })).toContainText("Charge level, not battery health");
@@ -89,17 +89,34 @@ test("T5 SOC is charge level, not health (Overview, battery, Glance)", async ({ 
 
 test("T6 every finding shows basis and withheld assessment", async ({ page }) => {
   let items = 0;
-  for (const [sc, at] of [["cold_start", 5], ["block_deviation", 30], ["overheat", 150], ["reversed_current", 120], ["sensor_discontinuity", 22]] as const) {
-    await startSim(page, sc, sc === "block_deviation" ? 2 : 20);
+  for (const [sc, at, id, title, context] of [
+    ["cold_start", 5, "coolant.warming", "Engine warming up", /°C.*60 °C/],
+    ["block_deviation", 30, "battery.block_spread", "Battery block voltage spread", /V spread.*0.30 V.*lowest block 09/],
+    ["overheat", 150, "coolant.high", "Coolant temperature high", /°C.*104 °C/],
+    ["reversed_current", 120, "battery.current_soc_consistency", "Current sign and SOC disagree", /SOC changed.*%.*Ah/],
+    ["sensor_discontinuity", 22, "battery.sensor_step", "Battery temperature sensor step", /TB2 changed by.*°C/],
+  ] as const) {
+    await startPreview(page, sc, sc === "block_deviation" ? 2 : 20);
     await waitVirtual(page, at);
     await tab(page, "Overview");
-    const findings = attention(page).filter({ hasText: /Basis|basis/ });
-    await expect(findings.first(), sc).toBeVisible();
-    for (const li of await findings.all()) {
-      await expect(li).toContainText(/illustrative threshold|reported by the vehicle/);
-      await expect(li).toContainText("Assessment withheld");
-      items++;
-    }
+    const item = await example(page, title);
+    await expect(item.getByText(title, { exact: true })).toBeVisible();
+    await expect(item.locator(".notice-detail")).toHaveText(context);
+    await expect(item).toContainText("Session time");
+    await expect(item).toContainText("Rule v");
+    await expect(item).not.toContainText(id);
+    await expect(examples(page)).toHaveCount(1);
+    await expect(page.locator(".attention .notice-basis")).toHaveCount(0);
+    await expect(item).toContainText("illustrative threshold (not a manufacturer limit)");
+    await expect(item).toContainText("Assessment withheld");
+    items++;
+    await item.getByRole("button", { name: /^View/ }).click();
+    const detail = page.locator(".finding").filter({ has: page.getByText(title, { exact: true }) });
+    await expect(detail).toBeVisible();
+    await expect(detail).toContainText("Assessment: unknown");
+    await expect(detail).not.toContainText(id);
+    await expect(detail).not.toContainText("Proposed:");
+    await expect(detail.locator('[data-tone]:not([data-tone="muted"])')).toHaveCount(0);
   }
   metric(test.info(), "finding items checked", items);
 });
@@ -107,7 +124,7 @@ test("T6 every finding shows basis and withheld assessment", async ({ page }) =>
 test("T7 no ranking from incomplete or mismatched sweeps", async ({ page }) => {
   let samples = 0, violations = 0;
   for (const sc of ["missing_block_15", "wrong_topology_14", "truncated_reply"]) {
-    await startSim(page, sc, 5, 60);
+    await startPreview(page, sc, 5, 60);
     await tab(page, "Hybrid battery");
     await waitVirtual(page, 2);
     for (let i = 0; i < 25; i++) {
@@ -133,9 +150,9 @@ test("T7 no ranking from incomplete or mismatched sweeps", async ({ page }) => {
 // Ground truth comes from each scenario's design (simulator/scenarios.py), not from the app's output.
 const TRUTH: { sc: string; at: number; speed?: number; check: (page: import("@playwright/test").Page) => Promise<void> }[] = [
   { sc: "normal", at: 20, check: async (p) => { await tab(p, "Overview"); await expect(p.getByText("Complete sweep")).toBeVisible(); await expect(attention(p)).toHaveCount(0); } },
-  { sc: "cold_start", at: 10, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Engine warming up" })).toBeVisible(); } },
+  { sc: "cold_start", at: 10, check: async (p) => { await tab(p, "Overview"); await example(p, "Engine warming up"); } },
   { sc: "hot", at: 20, check: async (p) => { await tab(p, "Overview"); await expect(p.getByRole("button", { name: /^Coolant: \d/ })).toBeVisible(); } },
-  { sc: "block_deviation", at: 30, speed: 2, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Battery block voltage spread" })).toContainText(/block 9|#9|09/); } },
+  { sc: "block_deviation", at: 30, speed: 2, check: async (p) => { await tab(p, "Overview"); await expect(await example(p, "Battery block voltage spread")).toContainText(/block 9|#9|09/); } },
   { sc: "missing_block_15", at: 3, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Battery sweep incomplete" })).toContainText("15"); } },
   { sc: "wrong_topology_14", at: 3, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Battery sweep incomplete" })).toContainText("14"); } },
   { sc: "stale_thermal", at: 30, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: /not current/ })).toContainText(/TB\d|temperature/i); } },
@@ -143,17 +160,22 @@ const TRUTH: { sc: string; at: number; speed?: number; check: (page: import("@pl
   { sc: "stored_dtcs", at: 3, check: async (p) => {
     await tab(p, "Diagnostics"); await p.getByRole("button", { name: "Read fault codes" }).click();
     await expect(p.locator("code.dtc").first()).toBeVisible();
-    await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Stored or permanent fault codes reported" })).toBeVisible(); } },
+    await tab(p, "Overview"); const codes = attention(p).filter({ hasText: "Stored or permanent fault codes reported" });
+    await expect(codes).toBeVisible();
+    await expect(codes).toHaveAttribute("data-tone", "amber");
+    await expect(codes).toContainText("reported by the vehicle");
+    await expect(codes).toContainText("Assessment withheld");
+    await expect(examples(p).filter({ hasText: "Stored or permanent fault codes reported" })).toHaveCount(0); } },
   { sc: "elm_adversarial", at: 1, speed: 5, check: async (p) => {
     // Designed: framing stress (STOPPED, BUFFER FULL on the battery sweep). Incomplete sweeps must be shown as such.
     await tab(p, "Hybrid battery");
     await expect(p.getByText(/incomplete/i).first()).toBeVisible({ timeout: 20_000 }); } },
-  { sc: "overheat", at: 150, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Coolant temperature high" })).toBeVisible(); } },
+  { sc: "overheat", at: 150, check: async (p) => { await tab(p, "Overview"); await example(p, "Coolant temperature high"); } },
   { sc: "ignition_off", at: 32, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Vehicle not answering" })).toBeVisible(); } },
   { sc: "unknown_calibration", at: 3, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "ECU identity does not match" })).toBeVisible(); } },
-  { sc: "reversed_current", at: 120, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Current sign and SOC disagree" })).toBeVisible(); } },
+  { sc: "reversed_current", at: 120, check: async (p) => { await tab(p, "Overview"); await example(p, "Current sign and SOC disagree"); } },
   { sc: "swapped_blocks", at: 30, speed: 2, check: async (p) => { await tab(p, "Hybrid battery"); await expect(p.getByText(/lowest #10/)).toBeVisible(); } },
-  { sc: "sensor_discontinuity", at: 22, check: async (p) => { await tab(p, "Overview"); await expect(attention(p).filter({ hasText: "Battery temperature sensor step" })).toContainText("TB2"); } },
+  { sc: "sensor_discontinuity", at: 22, check: async (p) => { await tab(p, "Overview"); await expect(await example(p, "Battery temperature sensor step")).toContainText("TB2"); } },
   { sc: "readiness_incomplete", at: 3, check: async (p) => {
     await tab(p, "Diagnostics"); await p.getByRole("button", { name: "Read readiness and MIL" }).click();
     await expect(p.getByText("not complete").first()).toBeVisible(); } },
@@ -163,7 +185,7 @@ const TRUTH: { sc: string; at: number; speed?: number; check: (page: import("@pl
 
 for (const t of TRUTH) {
   test(`T8 ground truth surfaces: ${t.sc}`, async ({ page }) => {
-    await startSim(page, t.sc, t.speed ?? 20);
+    await startPreview(page, t.sc, t.speed ?? 20);
     await waitVirtual(page, t.at);
     await t.check(page);
   });
@@ -171,7 +193,7 @@ for (const t of TRUTH) {
 
 test("T9 no false alarms (normal, hot, cold_start)", async ({ page }) => {
   for (const sc of ["normal", "hot", "cold_start"]) {
-    await startSim(page, sc, 20, 60);
+    await startPreview(page, sc, 20, 60);
     await waitVirtual(page, 30);
     await tab(page, "Overview");
     const alarms = page.locator(".attention li[data-tone='amber'], .attention li[data-tone='red']");
