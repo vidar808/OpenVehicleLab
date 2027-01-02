@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -183,8 +184,14 @@ def install(*, skip_browser: bool) -> int:
         except (OSError, subprocess.CalledProcessError) as exc:
             print(f"{name} is required: {exc}", file=sys.stderr)
             return 1
-        if version != pin(ROOT, name):
-            print(f"Install {name} {pin(ROOT, name)}; found {version}", file=sys.stderr)
+        expected = pin(ROOT, name)
+        if version != expected:
+            print(f"Install {name} {expected}; found {version}", file=sys.stderr)
+            if name == "npm":
+                package = shlex.quote(f"npm@{expected}")
+                print("Install a separate copy for this shell, then retry bootstrap.", file=sys.stderr)
+                print(f'  npm install --prefix "$HOME/.local/ovl-npm" {package}', file=sys.stderr)
+                print('  export PATH="$HOME/.local/ovl-npm/node_modules/.bin:$PATH"', file=sys.stderr)
             return 1
     if not executable(ROOT, "python").exists():
         subprocess.run([sys.executable, "-m", "venv", str(ROOT / ".venv")], check=True)
