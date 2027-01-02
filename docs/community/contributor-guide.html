@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Check one vehicle feature · OpenVehicleLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f3;color:#152e36;font:17px/1.55 system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:clamp(14px,4vw,42px)}h1,h2,h3,p{margin:0 0 .8rem}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.06;letter-spacing:-.04em;max-width:22ch}h2{font-size:1.45rem;line-height:1.2}h3{font-size:1.08rem}
+header{padding:1.2rem 0 1.4rem}header p{max-width:65ch}strong,summary{font-weight:680}
+.eyebrow{color:#096353;font-weight:760;font-size:.82rem;letter-spacing:.1em;text-transform:uppercase}
+section,aside{background:white;border:1px solid #cdd8d4;border-radius:14px;padding:clamp(15px,3vw,28px);margin-bottom:18px;min-width:0}
+a{color:#005d67;text-underline-offset:.2em}a:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b44108;outline-offset:4px}
+pre{font: .91rem/1.55 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#102b36;color:#e6f8fa;padding:1rem;border-radius:9px}
+label{display:block;font-weight:650}select,button{max-width:100%;background:#fff;border:1px solid #648182;border-radius:7px;font:inherit;color:inherit;padding:10px;margin:7px 0 13px}button{cursor:pointer;background:#005c50;color:white;border:0;padding-inline:18px;font-weight:650}
+details{border-top:1px solid #dce3e1;padding-top:14px}summary{cursor:pointer}details p{margin-top:10px}
+.note{padding:12px 15px;border-left:4px solid #008970;background:#e6f5ed}
+li+li{margin-top:7px}ol{padding-left:1.3rem}.small{font-size:.92rem;color:#40575d}footer{font-size:.92rem;padding:6px 0 18px}
+@media print{body{background:white;font-size:11pt}main{padding:0}button{display:none}section,aside{break-inside:avoid}pre{color:black;background:white;border:1px solid #ccc}}
+</style>
+<main>
+<header>
+<p class="eyebrow">OpenVehicleLab / Contributor guide</p>
+<h1>Try one feature. Share what you can verify.</h1>
+<p>Start with a simulated fault scan, or describe one existing observation from any make or model. The dashboard works offline after setup. It cannot connect to your vehicle.</p>
+<p><a href="#prepare">Skip to the worksheet</a> if you already have a result or a public reference. No new scan is needed.</p>
+<noscript><p>JavaScript is off. Use the <a href="https://github.com/vidar808/OpenVehicleLab/blob/main/docs/community/vehicle-observation.txt">plain text worksheet</a> and the <a href="https://github.com/vidar808/OpenVehicleLab/blob/main/docs/40-community-validation.md">written example</a> without JavaScript.</p></noscript>
+</header>
+<section>
+<p class="eyebrow">01 / No scanner needed</p>
+<h2>Compare two simulated scans</h2>
+<p>In a <a href="https://github.com/vidar808/OpenVehicleLab/blob/main/CONTRIBUTING.md#set-up">configured developer checkout</a> on Linux or WSL, run each example from the project root. Each run writes a new synthetic file. Record the revision printed by the first command so others can repeat your check.</p>
+<div class="interactive" hidden>
+<label for="scenario">Choose a simulation</label>
+<select id="scenario"><option value="stored_dtcs">A · Fault codes</option><option value="readiness_incomplete">B · Incomplete monitors</option></select>
+<pre id="commands"></pre>
+<div class="note" aria-live="polite" id="expectation"></div>
+</div>
+<p class="small">Verified integrity describes the file. It cannot establish vehicle condition or compatibility. Compare the two runs, keeping each module and code status separate.</p>
+<details><summary>What if a module never replied?</summary>
+<p>Both examples include replies. For an existing report with a missing reply, write “no response” and leave the code status unknown. If the tool never asked that module, mark it as unchecked.</p></details>
+<details><summary>How to check the monitor results</summary>
+<p>The inspection command lists codes. To see which readiness monitors are incomplete, follow the <a href="https://github.com/vidar808/OpenVehicleLab/blob/main/docs/39-diagnostic-capability-research.md#reproduce-the-offline-check">five-recording example</a>. In case B the simulated catalyst and evaporative system monitors remain incomplete, even though the replies list no codes.</p></details>
+</section>
+<section id="prepare">
+<p class="eyebrow">02 / Any vehicle</p>
+<h2>Prepare one observation</h2>
+<p>Use an existing result you have permission to describe. Choose a signal, one module’s reply or a documented capability. Mark anything you cannot verify as unknown.</p>
+<ol><li>Identify the vehicle configuration and the exact feature. Two vehicles with the same model name can have different modules.</li>
+<li>Record the expected result, comparison source, units and what actually happened. Keep a missing reply distinct from a reply listing no codes.</li>
+<li>Include disagreements and missing details. Explain what someone else could reproduce independently.</li></ol>
+<div class="interactive" hidden>
+<label for="source">Evidence you already have</label>
+<select id="source"><option>Vehicle observation</option><option>Simulation</option><option>Documentation</option><option>Bench observation</option></select><br>
+<button id="save" type="button">Download a blank text worksheet</button>
+</div>
+<p class="small">Save it outside the repository. Replace “Unknown” only where you have evidence. This page accepts no vehicle files, stores no responses and posts nothing.</p>
+</section>
+<aside>
+<p class="eyebrow">03 / Community review</p>
+<h2>Review before sharing</h2>
+<p>Public posts are visible to everyone. Remove VINs, plates, names, exact times, locations, serial numbers, network details, credentials, key material and licensed text. Keep logs, recordings, worksheets and screenshots private.</p>
+<p>Search <a href="https://github.com/vidar808/OpenVehicleLab/issues">existing issues</a> first. If you choose to contribute, use a de-identified text summary in an existing issue or <a href="https://github.com/vidar808/OpenVehicleLab/issues/new?template=vehicle-observation.md">open a vehicle observation</a>. One observation starts a review of that exact feature. It cannot establish support for the whole vehicle.</p>
+<a href="https://github.com/vidar808/OpenVehicleLab/discussions/12">Suggest a vehicle or feature in Discussions</a>
+</aside>
+<footer>The examples run locally after setup. Links to GitHub require a network connection.</footer>
+</main>
+<script>
+document.querySelectorAll(".interactive").forEach(el => el.hidden = false);
+const pick = document.getElementById("scenario");
+function show() {
+  const example = pick.value;
+  document.getElementById("commands").textContent = [
+    'git rev-parse HEAD',
+    'mkdir -p output/qa',
+    'study_dir=$(mktemp -d output/qa/observation.XXXXXXXX)',
+    '.venv/bin/toyotascan simulate --scenario '+example+' --framing elm --seed 1 --duration 30 --scan-at 5 --out "$study_dir/demo.jsonl.gz"',
+    '.venv/bin/toyotascan inspect "$study_dir/demo.jsonl.gz"'
+  ].join(' &&\n');
+  document.getElementById("expectation").textContent = example === "stored_dtcs"
+    ? "Look for verified integrity. SIM-ENGINE reports P0128 stored and P0171 pending. SIM-HV reports P0A80 as both stored and permanent. Those are two statuses for one code."
+    : "Look for verified integrity. Both simulated modules reply with no stored, pending or permanent codes. That does not tell you which monitors have completed.";
+}
+pick.addEventListener("change",show);show();
+document.getElementById("save").addEventListener("click",()=>{
+ const source=document.getElementById("source").value;
+ const fields=[
+  "Model year, make, model, market and trim",
+  "Engine or motor, transmission and relevant options",
+  "Module and non-unique software version",
+  "One feature, signal or code status",
+  "Project version or commit, or public source link, edition and page",
+  "Tool and version, adapter model, firmware, connection type and protocol if relevant",
+  "Conditions, units and approximate elapsed times",
+  "Expected result, independent reference and tolerance",
+  "Observed result and repeats",
+  "Gaps, disagreements and unknowns",
+  "Offline reproduction steps and what another reviewer could check",
+  "Earlier public issue number, if applicable"
+ ];
+ const body=["OpenVehicleLab / Private worksheet","Evidence type — "+source,"Use only authorized, de-identified information. Keep this file private.",
+ "Leave unknowns explicit. One feature does not establish general compatibility.","",...fields.map((v,i)=>(i+1)+". "+v+"\nUnknown\n"),
+ "Before sharing a summary, check permission and remove VINs, plates, names, exact times, locations, device identifiers and network details. Omit logs, images, credentials, key material and licensed text."].join("\n")+"\n";
+ const link=document.createElement("a");
+ link.href=URL.createObjectURL(new Blob([body],{type:"text/plain;charset=utf-8"}));
+ link.download="vehicle-observation.txt";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+});
+</script>
+</html>

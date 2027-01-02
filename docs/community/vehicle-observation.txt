@@ -1,0 +1,42 @@
+OpenVehicleLab / Private worksheet
+Evidence type — choose Vehicle observation, Simulation, Documentation or Bench observation
+Use only authorized, de-identified information. Keep this file private.
+Leave unknowns explicit. One feature does not establish general compatibility.
+
+1. Model year, make, model, market and trim
+Unknown
+
+2. Engine or motor, transmission and relevant options
+Unknown
+
+3. Module and non-unique software version
+Unknown
+
+4. One feature, signal or code status
+Unknown
+
+5. Project version or commit, or public source link, edition and page
+Unknown
+
+6. Tool and version, adapter model, firmware, connection type and protocol if relevant
+Unknown
+
+7. Conditions, units and approximate elapsed times
+Unknown
+
+8. Expected result, independent reference and tolerance
+Unknown
+
+9. Observed result and repeats
+Unknown
+
+10. Gaps, disagreements and unknowns
+Unknown
+
+11. Offline reproduction steps and what another reviewer could check
+Unknown
+
+12. Earlier public issue number, if applicable
+Unknown
+
+Before sharing a summary, check permission and remove VINs, plates, names, exact times, locations, device identifiers and network details. Omit logs, images, credentials, key material and licensed text.

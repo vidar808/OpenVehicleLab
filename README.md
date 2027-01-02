@@ -62,6 +62,8 @@ This is a research project and does not replace warning lights or a qualified te
 
 [Ask for help, suggest an idea or discuss a vehicle](COMMUNITY.md). You can contribute without a scanner or any programming experience. Share only text with identifying details removed. Keep recordings and screenshots private.
 
+Have a result from another make or model? Copy the [blank worksheet](docs/community/vehicle-observation.txt) outside the repository and describe one feature privately. The [offline contributor guide](docs/community/contributor-guide.html) also lets you compare two simulated scans. Download the raw HTML file and open it locally.
+
 | If you are | You could |
 | --- | --- |
 | A car owner or technician | [Share one observation](docs/40-community-validation.md) from any make, such as a coolant reading compared with a gauge |

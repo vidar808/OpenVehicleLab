@@ -2,6 +2,10 @@
 
 A useful contribution can be as small as one recorded observation of coolant temperature, a missing response from a named module, or a reference showing which years a bulletin covers. You can contribute without owning the project's first Camry, writing code, or connecting an adapter.
 
+**Try the [offline contributor guide](community/contributor-guide.html).** On GitHub, select **Download raw file**, then open the saved HTML in a browser. In a checkout, open `docs/community/contributor-guide.html` directly. Compare simulated scans or pick the kind of evidence you have and download a worksheet. The [plain text worksheet](community/vehicle-observation.txt) works without JavaScript or developer setup.
+
+Keep your working copy outside the repository. Replace only the fields you can verify. Share a short summary you have reviewed for privacy and keep the completed worksheet on your computer.
+
 ## Choose one contribution
 
 | What you have | What to share |
