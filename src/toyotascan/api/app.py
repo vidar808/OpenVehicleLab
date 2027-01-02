@@ -183,7 +183,10 @@ def create_app(
             "systems": systems,
             "scans": [{"query_id": q.id, "codec": q.codec, "ecu": q.ecu}
                       for q in profile.queries if q.schedule == "on_demand"],
-            "scenarios": [{"name": s.name, "description": s.description} for s in SCENARIOS.values()],
+            "scenarios": [
+                {"name": s.name, "description": s.description, "default_duration_s": s.default_duration_s}
+                for s in SCENARIOS.values()
+            ],
             "live_vehicle_acquisition": False,
             "vehicle_monitor": monitor is not None,
             "recorded_vehicle": bool(capture or digest),

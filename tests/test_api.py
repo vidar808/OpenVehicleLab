@@ -9,6 +9,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from toyotascan.api.app import create_app
 from toyotascan.api.live import Client, bucketize
+from toyotascan.simulator import SCENARIOS
 
 from .conftest import SIM_PROFILE
 
@@ -56,6 +57,9 @@ def test_catalog_and_capabilities(client):
     assert {f"hv_battery.block_voltage.{n:02d}" for n in range(1, 18)} <= ids
     assert all(s["evidence"] == "synthetic" for s in sigs)
     caps = client.get("/api/v1/capabilities", headers=H).json()
+    assert {s["name"]: s["default_duration_s"] for s in caps["scenarios"]} == {
+        name: scenario.default_duration_s for name, scenario in SCENARIOS.items()
+    }
     assert caps["live_vehicle_acquisition"] is False and caps["write_operations"] == []
     assert {"obd.dtc_stored", "obd.supported_pids_01_20"} <= {s["query_id"] for s in caps["scans"]}
 

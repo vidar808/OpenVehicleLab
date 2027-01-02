@@ -13,7 +13,8 @@ export function Sessions() {
   const [recorded, setRecorded] = useState<RecordedSession[]>([]);
   const [scenario, setScenario] = useState("normal");
   const [speed, setSpeed] = useState(1);
-  const [duration, setDuration] = useState("");
+  const [customDuration, setCustomDuration] = useState<string | null>(null);
+  const [untilStopped, setUntilStopped] = useState(false);
   const [record, setRecord] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -28,32 +29,62 @@ export function Sessions() {
     try { await fn(); notify(ok); refresh(); } catch (e) { setError((e as Error).message); }
   };
   const scenarios = caps?.scenarios ?? [];
+  const selectedScenario = scenarios.find((s) => s.name === scenario);
+  const suggested = selectedScenario?.default_duration_s;
+  const duration = customDuration ?? String(suggested ?? "");
+  const durationSeconds = Number(duration);
+  const validDuration = Number.isInteger(durationSeconds) && durationSeconds >= 1 && durationSeconds <= 86400;
 
   return (
     <div className="view">
       {error && <Notice tone="red" title="Request failed">{error}</Notice>}
       <div className="grid-2">
         <Panel title="Start a simulation" sub="Synthetic data from the project simulator; never vehicle evidence">
-          <form className="form" onSubmit={(e) => { e.preventDefault(); act(() => api.startSimulation({ scenario, speed, duration_s: duration ? Number(duration) : null, record }), `Started ${scenario}`); }}>
+          <form className="form" onSubmit={(e) => {
+            e.preventDefault();
+            if (active || !selectedScenario || (!untilStopped && !validDuration)) return;
+            act(() => api.startSimulation({
+              scenario, speed, duration_s: untilStopped ? null : durationSeconds, record,
+            }), `Started ${scenario}`);
+          }}>
             <label>Scenario
-              <select value={scenario} onChange={(e) => setScenario(e.target.value)}>
+              <select value={scenario} onChange={(e) => {
+                setScenario(e.target.value);
+                setCustomDuration(null);
+                setUntilStopped(false);
+              }}>
                 {scenarios.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
               </select>
             </label>
-            <p className="muted small">{scenarios.find((s) => s.name === scenario)?.description}</p>
+            <p className="muted small">{selectedScenario?.description}</p>
             <div className="form-row">
               <label>Speed
                 <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))}>
                   {[1, 2, 5, 10, 20].map((v) => <option key={v} value={v}>{v}×</option>)}
                 </select>
               </label>
-              <label>Duration (s, optional)
-                <input type="number" min={1} max={86400} inputMode="numeric" value={duration} onChange={(e) => setDuration(e.target.value)} placeholder="until stopped" />
+              <label>Duration (s)
+                <input type="number" min={1} max={86400} inputMode="numeric" required disabled={untilStopped}
+                  aria-describedby="duration-hint" value={untilStopped ? "" : duration}
+                  onChange={(e) => setCustomDuration(e.target.value)} />
               </label>
             </div>
+            <p id="duration-hint" className="muted small">
+              {untilStopped ? "Use Stop simulation to end this run." : (
+                <>
+                  <span aria-live="polite">{suggested != null && `This scenario normally runs for ${suggested} s. `}</span>
+                  {validDuration ? `Allow about ${Math.ceil(durationSeconds / speed)} s at ${speed}× speed.`
+                    : "Enter a whole number from 1 to 86400 or choose Run until stopped."}
+                </>
+              )}
+            </p>
+            <label className="check">
+              <input type="checkbox" checked={untilStopped} onChange={(e) => setUntilStopped(e.target.checked)} />
+              Run until stopped
+            </label>
             <label className="check"><input type="checkbox" checked={record} onChange={(e) => setRecord(e.target.checked)} /> Record to a session file</label>
             <div className="button-row">
-              <button type="submit" className="button primary" disabled={active}>Start simulation</button>
+              <button type="submit" className="button primary" disabled={active || !selectedScenario}>Start simulation</button>
               {active && <button type="button" className="button" onClick={() => act(() => api.stop(ses!.id), "Stopped")}>Stop {ses!.mode}</button>}
             </div>
             {active && <p className="muted small">One session at a time. Stop the current {ses!.mode} first.</p>}
