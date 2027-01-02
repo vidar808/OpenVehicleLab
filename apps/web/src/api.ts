@@ -49,7 +49,7 @@ export interface Capabilities {
   vehicle_monitor?: boolean;
   profile_kind: string; vehicle_evidence: string; systems: Record<string, string[]>;
   scans: { query_id: string; codec: string; ecu: string }[];
-  scenarios: { name: string; description: string }[];
+  scenarios: { name: string; description: string; default_duration_s: number }[];
   live_vehicle_acquisition: boolean; write_operations: string[];
 }
 

@@ -33,7 +33,7 @@ export async function startViaUi(page: Page, scenario: string, speed = 20, durat
   await page.getByRole("tab", { name: "Sessions" }).click();
   await page.getByLabel("Scenario").selectOption(scenario);
   await page.getByLabel("Speed").selectOption(String(speed));
-  if (duration) await page.getByLabel("Duration (s, optional)").fill(String(duration));
+  if (duration) await page.getByLabel("Duration (s)").fill(String(duration));
   await page.getByRole("button", { name: "Start simulation" }).click();
   await expect(page.getByText(`Started ${scenario}`)).toBeVisible();
 }
